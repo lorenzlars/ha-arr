@@ -10,9 +10,16 @@ export const DEFAULT_CONFIG: Types.Config = {
   slide_duration: 12,
   show_overview: true,
   backdrop: false,
+  random_order: false,
 };
 
-export const OPTIONAL_KEYS = ['max_items', 'slide_duration', 'show_overview', 'backdrop'] as const;
+export const OPTIONAL_KEYS = [
+  'max_items',
+  'slide_duration',
+  'show_overview',
+  'backdrop',
+  'random_order',
+] as const;
 
 export function toValidNumber(
   value: unknown,
@@ -93,6 +100,12 @@ export function mergeConfig(raw: Record<string, unknown>): Types.Config {
       DEFAULT_CONFIG.show_overview,
     ),
     backdrop: checked(raw, 'backdrop', toValidBoolean(raw.backdrop), DEFAULT_CONFIG.backdrop),
+    random_order: checked(
+      raw,
+      'random_order',
+      toValidBoolean(raw.random_order),
+      DEFAULT_CONFIG.random_order,
+    ),
     ...(language ? { language } : {}),
   };
 }

@@ -7,6 +7,8 @@
   "languageLabel": "Sprache",
   "maxItemsHelper": "Wie viele der neuesten Einträge das Karussell zeigt, 1 bis 30.",
   "maxItemsLabel": "Anzahl Einträge",
+  "randomOrderHelper": "Zeigt die Einträge in zufälliger Reihenfolge statt die neuesten zuerst.",
+  "randomOrderLabel": "Zufällige Reihenfolge",
   "showOverviewHelper": "Zeigt die ersten Zeilen der Beschreibung unter dem Titel.",
   "showOverviewLabel": "Beschreibung anzeigen",
   "slideDurationHelper": "Wie lange jedes Poster stehen bleibt, bevor das nächste erscheint.",

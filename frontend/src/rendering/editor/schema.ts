@@ -63,6 +63,7 @@ export const SCHEMA: ReadonlyArray<FormSchema> = [
     schema: [
       { name: 'show_overview', selector: { boolean: {} } },
       { name: 'backdrop', selector: { boolean: {} } },
+      { name: 'random_order', selector: { boolean: {} } },
     ],
   },
   {
