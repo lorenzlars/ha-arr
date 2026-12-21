@@ -58,6 +58,9 @@ async def test_full_flow_creates_an_entry_per_user(
     )
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "user"
+    assert result["description_placeholders"] == {
+        "example_url": "http://jellyfin.local:8096"
+    }
 
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_URL: f"{JELLYFIN_URL}/", CONF_API_KEY: API_KEY}

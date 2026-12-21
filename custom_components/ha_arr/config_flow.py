@@ -92,6 +92,7 @@ class HaArrConfigFlow(ConfigFlow, domain=DOMAIN):
             data_schema=self.add_suggested_values_to_schema(
                 STEP_USER_SCHEMA, user_input
             ),
+            description_placeholders={"example_url": "http://jellyfin.local:8096"},
             errors=errors,
         )
 

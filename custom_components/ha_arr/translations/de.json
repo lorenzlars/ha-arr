@@ -8,7 +8,7 @@
           "api_key": "API-Schlüssel"
         },
         "data_description": {
-          "url": "Adresse deines Jellyfin-Servers, zum Beispiel http://jellyfin.local:8096.",
+          "url": "Adresse deines Jellyfin-Servers, zum Beispiel {example_url}.",
           "api_key": "Lege im Jellyfin-Dashboard unter API-Schlüssel einen Schlüssel an. Er bleibt in Home Assistant und erreicht nie den Browser."
         }
       },
