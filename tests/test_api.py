@@ -1,4 +1,6 @@
 from datetime import UTC, datetime
+import json
+from pathlib import Path
 
 import pytest
 from pytest_homeassistant_custom_component.test_util.aiohttp import (
@@ -69,6 +71,8 @@ async def test_latest_request_carries_user_fields_and_auth_header(
     await (await _client(hass)).async_get_latest(USER_ID, 30)
 
     _, url, _, headers = aioclient_mock.mock_calls[0]
+    manifest = Path(__file__).parent.parent / "custom_components/ha_arr/manifest.json"
+    version = json.loads(manifest.read_text())["version"]
     assert url.query["userId"] == USER_ID
     assert url.query["limit"] == "30"
     assert url.query["fields"] == (
@@ -76,7 +80,7 @@ async def test_latest_request_carries_user_fields_and_auth_header(
     )
     assert headers["Authorization"] == (
         f'MediaBrowser Client="HA Arr", Device="Home Assistant", '
-        f'DeviceId="{CLIENT_DEVICE_ID}", Version="0.1.0", Token="{API_KEY}"'
+        f'DeviceId="{CLIENT_DEVICE_ID}", Version="{version}", Token="{API_KEY}"'
     )
 
 
