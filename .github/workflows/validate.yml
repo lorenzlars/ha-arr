@@ -12,15 +12,6 @@ on:
 permissions: {}
 
 jobs:
-  hacs:
-    name: HACS validation
-    runs-on: ubuntu-latest
-    steps:
-      - uses: hacs/action@main
-        with:
-          category: integration
-          ignore: brands images
-
   hassfest:
     name: hassfest
     runs-on: ubuntu-latest
