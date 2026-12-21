@@ -9,6 +9,8 @@
   "languageLabel": "Language",
   "maxItemsHelper": "How many of the newest items the carousel shows, 1 to 30.",
   "maxItemsLabel": "Number of items",
+  "randomOrderHelper": "Shows the items in random order instead of newest first.",
+  "randomOrderLabel": "Random order",
   "showOverviewHelper": "Shows the first lines of the description below the title.",
   "showOverviewLabel": "Show description",
   "slideDurationHelper": "How long each poster stays before the next one appears.",

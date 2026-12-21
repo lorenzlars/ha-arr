@@ -18,6 +18,7 @@ describe('the visual editor offers every option', () => {
       'slide_duration',
       'show_overview',
       'backdrop',
+      'random_order',
       'accent_color',
       'language',
     ]);
@@ -51,6 +52,7 @@ describe('the visual editor writes only what differs from the defaults', () => {
       show_overview: true,
       backdrop: false,
       accent_color: 'primary',
+      random_order: false,
     });
   });
 

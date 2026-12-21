@@ -6,6 +6,7 @@ export interface Config {
   show_overview: boolean;
   backdrop: boolean;
   accent_color: string;
+  random_order: boolean;
   language?: string;
 }
 
@@ -122,6 +123,8 @@ export interface EditorTranslations {
   languageLabel: string;
   maxItemsHelper: string;
   maxItemsLabel: string;
+  randomOrderHelper: string;
+  randomOrderLabel: string;
   showOverviewHelper: string;
   showOverviewLabel: string;
   slideDurationHelper: string;

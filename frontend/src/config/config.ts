@@ -11,6 +11,7 @@ export const DEFAULT_CONFIG: Types.Config = {
   show_overview: true,
   backdrop: false,
   accent_color: 'primary',
+  random_order: false,
 };
 
 export const OPTIONAL_KEYS = [
@@ -19,6 +20,7 @@ export const OPTIONAL_KEYS = [
   'show_overview',
   'backdrop',
   'accent_color',
+  'random_order',
 ] as const;
 
 export function toValidNumber(
@@ -105,6 +107,12 @@ export function mergeConfig(raw: Record<string, unknown>): Types.Config {
       'accent_color',
       toValidString(raw.accent_color),
       DEFAULT_CONFIG.accent_color,
+    ),
+    random_order: checked(
+      raw,
+      'random_order',
+      toValidBoolean(raw.random_order),
+      DEFAULT_CONFIG.random_order,
     ),
     ...(language ? { language } : {}),
   };

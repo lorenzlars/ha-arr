@@ -46,6 +46,7 @@ export class HaArrCard extends LitElement {
 
   @state() private _config: Types.Config = { ...Config.DEFAULT_CONFIG };
   @state() private _items: ReadonlyArray<Types.Item> = [];
+  @state() private _shuffled: ReadonlyArray<Types.Item> = [];
   @state() private _status: Status = { kind: 'idle' };
   @state() private _index = 0;
   @state() private _leaving: Types.Item | null = null;
@@ -110,6 +111,7 @@ export class HaArrCard extends LitElement {
     }
 
     const previous = this._config;
+    const previousVisible = this._visibleItems;
     this._config = Config.mergeConfig(config);
 
     if (this._config.entity !== previous.entity) {
@@ -121,8 +123,11 @@ export class HaArrCard extends LitElement {
       void this._load();
     } else if (this._config.slide_duration !== previous.slide_duration) {
       this._restartSlide();
-    } else if (this._config.max_items !== previous.max_items) {
-      this._index = Math.min(this._index, Math.max(this._visibleItems.length - 1, 0));
+    } else if (
+      this._config.max_items !== previous.max_items ||
+      this._config.random_order !== previous.random_order
+    ) {
+      this._index = Carousel.indexAfterRefresh(previousVisible, this._index, this._visibleItems);
       this._restartSlide();
     }
   }
@@ -150,7 +155,9 @@ export class HaArrCard extends LitElement {
   }
 
   private get _visibleItems(): ReadonlyArray<Types.Item> {
-    return this._items.slice(0, this._config.max_items);
+    const newest = this._items.slice(0, this._config.max_items);
+    if (!this._config.random_order) return newest;
+    return this._shuffled.filter((item) => newest.includes(item));
   }
 
   private async _load(): Promise<void> {
@@ -183,6 +190,7 @@ export class HaArrCard extends LitElement {
   private _applyItems(items: ReadonlyArray<Types.Item>): void {
     const previousVisible = this._visibleItems;
     this._items = items;
+    this._shuffled = Helpers.shuffle(items);
     const nextVisible = this._visibleItems;
     const index = Carousel.indexAfterRefresh(previousVisible, this._index, nextVisible);
 

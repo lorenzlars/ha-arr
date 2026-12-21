@@ -13,6 +13,7 @@ describe('the card configuration falls back to defaults for unusable values', ()
       show_overview: true,
       backdrop: false,
       accent_color: 'primary',
+      random_order: false,
     });
   });
 
@@ -24,6 +25,7 @@ describe('the card configuration falls back to defaults for unusable values', ()
       show_overview: false,
       backdrop: true,
       accent_color: ' red ',
+      random_order: true,
       language: 'de',
     });
 
@@ -34,6 +36,7 @@ describe('the card configuration falls back to defaults for unusable values', ()
       show_overview: false,
       backdrop: true,
       accent_color: 'red',
+      random_order: true,
       language: 'de',
     });
   });
@@ -45,12 +48,14 @@ describe('the card configuration falls back to defaults for unusable values', ()
       slide_duration: 1,
       show_overview: 'yes',
       backdrop: true,
+      random_order: 'yes',
     });
 
     expect(config.max_items).toBe(10);
     expect(config.slide_duration).toBe(12);
     expect(config.show_overview).toBe(true);
     expect(config.backdrop).toBe(true);
+    expect(config.random_order).toBe(false);
   });
 
   it('rejects a fractional number of items', () => {

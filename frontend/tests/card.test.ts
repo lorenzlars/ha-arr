@@ -17,9 +17,13 @@ async function settle(card: HaArrCard): Promise<void> {
   await card.updateComplete;
 }
 
+function configure(card: HaArrCard, config: Record<string, unknown>): void {
+  card.setConfig({ type: 'custom:ha-arr-card-dev', entity: ENTITY, ...config });
+}
+
 async function mount(hass: Types.Hass, config: Record<string, unknown> = {}): Promise<HaArrCard> {
   const card = new HaArrCard();
-  card.setConfig({ type: 'custom:ha-arr-card-dev', entity: ENTITY, ...config });
+  configure(card, config);
   card.hass = hass;
   document.body.appendChild(card);
   await settle(card);
@@ -36,8 +40,20 @@ function press(card: HaArrCard, key: string): void {
     ?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
 }
 
+async function slides(card: HaArrCard, count: number): Promise<string[]> {
+  const order: string[] = [];
+  for (let step = 0; step < count; step++) {
+    const [position] = (text(card, '.counter') ?? '').split(' / ');
+    order[Number(position) - 1] = text(card, '.slide.entering .title') ?? '';
+    press(card, 'ArrowRight');
+    await card.updateComplete;
+  }
+  return order;
+}
+
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
   document.body.innerHTML = '';
 });
 
@@ -221,5 +237,82 @@ describe('the card reacts to Home Assistant updates only where it must', () => {
     await settle(card);
 
     expect(callWS).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('the card shows the items in random order when asked to', () => {
+  const items = ['A', 'B', 'C', 'D'].map((name) => buildItem({ id: name, name }));
+
+  function reload(hass: Types.Hass): Types.Hass {
+    return buildHass({
+      ...hass,
+      states: {
+        [ENTITY]: { entity_id: ENTITY, state: '2026-12-21T10:00:00+00:00', attributes: {} },
+      },
+    });
+  }
+
+  it('keeps the newest first while the option is off', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const { hass } = hassAnswering(() => Promise.resolve({ items }));
+    const card = await mount(hass);
+
+    expect(await slides(card, 4)).toEqual(['A', 'B', 'C', 'D']);
+  });
+
+  it('shuffles exactly the newest items the card is set to show', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const { hass } = hassAnswering(() => Promise.resolve({ items }));
+    const card = await mount(hass, { random_order: true, max_items: 3 });
+
+    expect(text(card, '.counter')).toBe('1 / 3');
+    expect(await slides(card, 3)).toEqual(['B', 'C', 'A']);
+  });
+
+  it('keeps the shuffled order across redraws and slide changes until the next load', async () => {
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+    const { hass, callWS } = hassAnswering(() => Promise.resolve({ items }));
+    const card = await mount(hass, { random_order: true, max_items: 3 });
+    random.mockReturnValue(0.99);
+
+    expect(await slides(card, 3)).toEqual(['B', 'C', 'A']);
+    card.requestUpdate();
+    await card.updateComplete;
+    expect(await slides(card, 3)).toEqual(['B', 'C', 'A']);
+
+    press(card, 'ArrowRight');
+    await card.updateComplete;
+    card.hass = reload(hass);
+    await settle(card);
+
+    expect(callWS).toHaveBeenCalledTimes(2);
+    expect(text(card, '.slide.entering .title')).toBe('C');
+    expect(text(card, '.counter')).toBe('3 / 3');
+    expect(await slides(card, 3)).toEqual(['A', 'B', 'C']);
+  });
+
+  it('applies a toggled option or a new number of items without loading again', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const { hass, callWS } = hassAnswering(() => Promise.resolve({ items }));
+    const card = await mount(hass, { max_items: 3 });
+    press(card, 'ArrowRight');
+    await card.updateComplete;
+
+    configure(card, { max_items: 3, random_order: true });
+    await card.updateComplete;
+    expect(text(card, '.slide.entering .title')).toBe('B');
+    expect(await slides(card, 3)).toEqual(['B', 'C', 'A']);
+
+    configure(card, { max_items: 4, random_order: true });
+    await card.updateComplete;
+    expect(text(card, '.slide.entering .title')).toBe('B');
+    expect(await slides(card, 4)).toEqual(['B', 'C', 'D', 'A']);
+
+    configure(card, { max_items: 4 });
+    await card.updateComplete;
+    expect(text(card, '.slide.entering .title')).toBe('B');
+    expect(await slides(card, 4)).toEqual(['A', 'B', 'C', 'D']);
+
+    expect(callWS).toHaveBeenCalledTimes(1);
   });
 });
