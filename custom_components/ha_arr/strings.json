@@ -1,0 +1,52 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Jellyfin",
+        "data": {
+          "url": "URL",
+          "api_key": "API key"
+        },
+        "data_description": {
+          "url": "Address of your Jellyfin server, for example http://jellyfin.local:8096.",
+          "api_key": "Create a key in the Jellyfin dashboard under API keys. It stays in Home Assistant and never reaches the browser."
+        }
+      },
+      "select_user": {
+        "title": "Choose a Jellyfin user",
+        "description": "The card shows what was recently added to this user's libraries.",
+        "data": {
+          "user_id": "User"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-enter the Jellyfin API key",
+        "description": "Jellyfin no longer accepts the API key for {user} on {server}. Create a new key in the Jellyfin dashboard under API keys.",
+        "data": {
+          "api_key": "API key"
+        },
+        "data_description": {
+          "api_key": "The new key replaces the old one. It stays in Home Assistant and never reaches the browser."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to Jellyfin. Check the URL and that the server is running.",
+      "invalid_auth": "Jellyfin rejected the API key."
+    },
+    "abort": {
+      "already_configured": "This Jellyfin user is already set up.",
+      "no_users": "The Jellyfin server has no users.",
+      "reauth_successful": "The API key was updated.",
+      "wrong_server": "This API key belongs to a different Jellyfin server.",
+      "user_missing": "The Jellyfin user of this entry no longer exists on the server."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "recently_added": {
+        "name": "Recently added"
+      }
+    }
+  }
+}

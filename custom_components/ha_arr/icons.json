@@ -1,0 +1,9 @@
+{
+  "entity": {
+    "sensor": {
+      "recently_added": {
+        "default": "mdi:new-box"
+      }
+    }
+  }
+}

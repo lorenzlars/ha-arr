@@ -1,0 +1,52 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mit Jellyfin verbinden",
+        "data": {
+          "url": "URL",
+          "api_key": "API-Schlüssel"
+        },
+        "data_description": {
+          "url": "Adresse deines Jellyfin-Servers, zum Beispiel http://jellyfin.local:8096.",
+          "api_key": "Lege im Jellyfin-Dashboard unter API-Schlüssel einen Schlüssel an. Er bleibt in Home Assistant und erreicht nie den Browser."
+        }
+      },
+      "select_user": {
+        "title": "Jellyfin-Nutzer wählen",
+        "description": "Die Karte zeigt, was in den Bibliotheken dieses Nutzers neu hinzugekommen ist.",
+        "data": {
+          "user_id": "Nutzer"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Jellyfin-API-Schlüssel neu eingeben",
+        "description": "Jellyfin akzeptiert den API-Schlüssel für {user} auf {server} nicht mehr. Lege im Jellyfin-Dashboard unter API-Schlüssel einen neuen an.",
+        "data": {
+          "api_key": "API-Schlüssel"
+        },
+        "data_description": {
+          "api_key": "Der neue Schlüssel ersetzt den alten. Er bleibt in Home Assistant und erreicht nie den Browser."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Keine Verbindung zu Jellyfin. Prüfe die URL und ob der Server läuft.",
+      "invalid_auth": "Jellyfin hat den API-Schlüssel abgelehnt."
+    },
+    "abort": {
+      "already_configured": "Dieser Jellyfin-Nutzer ist bereits eingerichtet.",
+      "no_users": "Der Jellyfin-Server hat keine Nutzer.",
+      "reauth_successful": "Der API-Schlüssel wurde aktualisiert.",
+      "wrong_server": "Dieser API-Schlüssel gehört zu einem anderen Jellyfin-Server.",
+      "user_missing": "Der Jellyfin-Nutzer dieses Eintrags existiert auf dem Server nicht mehr."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "recently_added": {
+        "name": "Neu hinzugefügt"
+      }
+    }
+  }
+}
