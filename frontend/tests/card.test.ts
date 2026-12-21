@@ -34,6 +34,14 @@ function text(card: HaArrCard, selector: string): string | undefined {
   return card.shadowRoot?.querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim();
 }
 
+function badges(card: HaArrCard): Array<[string | null | undefined, string | undefined]> {
+  const parts = [...(card.shadowRoot?.querySelectorAll('.slide.entering .meta-part') ?? [])];
+  return parts.map((part) => [
+    part.querySelector('ha-icon')?.getAttribute('icon'),
+    part.textContent?.trim(),
+  ]);
+}
+
 function press(card: HaArrCard, key: string): void {
   card.shadowRoot
     ?.querySelector('.carousel')
@@ -63,11 +71,29 @@ describe('the card shows the newest items as a carousel', () => {
     const card = await mount(hass);
 
     expect(text(card, '.slide.entering .title')).toBe('Arrival');
-    expect(text(card, '.slide.entering .meta')).toBe(
-      '2016 · Drama, Science Fiction · 116 min · FSK-12',
-    );
-    expect(text(card, '.slide.entering .added')).toBe('Added to Jellyfin Today');
     expect(text(card, '.slide.entering .poster-frame .counter')).toBe('1 / 2');
+  });
+
+  it('shows every detail as a badge with its own decorative icon', async () => {
+    const { hass } = hassAnswering(() => Promise.resolve({ items: [buildItem()] }));
+    const card = await mount(hass);
+
+    expect(badges(card)).toEqual([
+      ['mdi:calendar-blank', '2016'],
+      ['mdi:drama-masks', 'Drama, Science Fiction'],
+      ['mdi:clock-outline', '116 min'],
+      ['mdi:shield-account-outline', 'FSK-12'],
+    ]);
+    const icons = [
+      ...(card.shadowRoot?.querySelectorAll('.slide.entering .meta-part ha-icon') ?? []),
+    ];
+    expect(icons.map((icon) => icon.getAttribute('aria-hidden'))).toEqual([
+      'true',
+      'true',
+      'true',
+      'true',
+    ]);
+    expect(card.shadowRoot?.querySelector('.slide.entering .episode-name')).toBeNull();
   });
 
   it('marks the genres so a small card can drop them first', async () => {
@@ -77,17 +103,35 @@ describe('the card shows the newest items as a carousel', () => {
     expect(text(card, '.slide.entering .meta-part.genres')).toBe('Drama, Science Fiction');
   });
 
-  it('keeps every part of the meta line whole so a line only breaks between parts', async () => {
+  it('names the episode under the series title and shows its code as a badge', async () => {
+    const { hass } = hassAnswering(() => Promise.resolve({ items: [buildEpisode()] }));
+    const card = await mount(hass);
+
+    expect(text(card, '.slide.entering .title')).toBe('Northern Lights');
+    expect(text(card, '.slide.entering .episode-name')).toBe('The Long Night');
+    expect(badges(card)).toEqual([
+      ['mdi:television-play', 'S01E02'],
+      ['mdi:calendar-blank', '2026'],
+      ['mdi:clock-outline', '52 min'],
+    ]);
+  });
+
+  it('says in a footer with the Jellyfin logo that the items are now available', async () => {
     const { hass } = hassAnswering(() => Promise.resolve({ items: [buildItem()] }));
     const card = await mount(hass);
 
-    const parts = [...(card.shadowRoot?.querySelectorAll('.slide.entering .meta-part') ?? [])];
-    expect(parts.map((part) => part.textContent)).toEqual([
-      '2016',
-      'Drama, Science Fiction',
-      '116 min',
-      'FSK-12',
-    ]);
+    expect(text(card, '.footer')).toBe('Now available');
+    expect(card.shadowRoot?.querySelector('.footer .jellyfin-logo')).not.toBeNull();
+    expect(card.shadowRoot?.querySelector('.added')).toBeNull();
+  });
+
+  it('writes the footer in German for a German Home Assistant', async () => {
+    const { hass } = hassAnswering(() => Promise.resolve({ items: [buildItem()] }), {
+      locale: { language: 'de' },
+    });
+    const card = await mount(hass);
+
+    expect(text(card, '.footer')).toBe('Jetzt verfügbar');
   });
 
   it('lets the old slide fade out completely before the new one fades in', async () => {

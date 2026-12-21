@@ -15,8 +15,6 @@ export interface CarouselView {
   backdrop: boolean;
   failedPosters: ReadonlySet<string>;
   translations: Types.Translations;
-  language: string;
-  now: Date;
 }
 
 export interface CarouselHandlers {
@@ -53,6 +51,7 @@ export function renderSlide(
   onPosterError: (id: string) => void,
 ): TemplateResult {
   const title = Format.displayTitle(item);
+  const episodeName = Format.episodeName(item);
   const meta = Format.metaParts(item, view.translations);
   const failed = view.failedPosters.has(item.id);
   const showBackdrop = view.backdrop && item.poster_url !== null && !failed;
@@ -70,27 +69,20 @@ export function renderSlide(
       </div>
       <div class="info">
         <h2 class="title">${title}</h2>
+        ${episodeName ? html`<p class="episode-name">${episodeName}</p>` : nothing}
         ${
           meta.length > 0
-            ? html`<p class="meta">
+            ? html`<ul class="meta">
                 ${meta.map(
-                  (part, index) =>
-                    html`${
-                        index > 0
-                          ? html`<span class="meta-separator">${Constants.UI.SEPARATOR}</span>`
-                          : ''
-                      }<span class="meta-part ${part.kind}">${part.text}</span>`,
+                  (part) =>
+                    html`<li class="meta-part ${part.kind}">
+                      <ha-icon icon=${Constants.META_ICONS[part.kind]} aria-hidden="true"></ha-icon>
+                      <span>${part.text}</span>
+                    </li>`,
                 )}
-              </p>`
+              </ul>`
             : nothing
         }
-        <p class="added">
-          <span class="jellyfin-logo" aria-hidden="true"></span>
-          <span class="visually-hidden">${view.translations.added}</span>
-          <span
-            >${Format.addedDayLabel(item.date_added, view.now, view.language, view.translations)}</span
-          >
-        </p>
         ${
           view.showOverview && item.overview !== null
             ? html`<p class="overview">${item.overview}</p>`
@@ -172,6 +164,10 @@ export function renderCarousel(view: CarouselView, handlers: CarouselHandlers): 
         `current-${view.slideKey}`,
         renderSlide(current, view, false, handlers.onPosterError),
       )}
+    </div>
+    <div class="footer">
+      <span class="jellyfin-logo" aria-hidden="true"></span>
+      <span>${view.translations.available}</span>
     </div>
     ${
       multiple

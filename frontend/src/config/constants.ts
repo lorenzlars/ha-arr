@@ -1,3 +1,5 @@
+import type * as Types from './types';
+
 export const VERSION = {
   CURRENT: 'vPLACEHOLDER',
 };
@@ -43,10 +45,17 @@ export const WEBSOCKET = {
 };
 
 export const UI = {
-  SEPARATOR: ' · ',
   GENRE_SEPARATOR: ', ',
   MAX_GENRES: 3,
   EPISODE_TYPE: 'Episode',
+};
+
+export const META_ICONS: Record<Types.MetaKind, string> = {
+  episode: 'mdi:television-play',
+  year: 'mdi:calendar-blank',
+  genres: 'mdi:drama-masks',
+  runtime: 'mdi:clock-outline',
+  rating: 'mdi:shield-account-outline',
 };
 
 export const THEME_COLORS: ReadonlyArray<string> = [

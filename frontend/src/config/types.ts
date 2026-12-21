@@ -26,7 +26,7 @@ export interface Item {
   poster_url: string | null;
 }
 
-export type MetaKind = 'episode' | 'episode-name' | 'year' | 'genres' | 'runtime' | 'rating';
+export type MetaKind = 'episode' | 'year' | 'genres' | 'runtime' | 'rating';
 
 export interface MetaPart {
   kind: MetaKind;
@@ -91,7 +91,7 @@ export type Action = Zone;
 export type Failure = 'notFound' | 'notLoaded' | 'timeout' | 'invalidResponse' | 'failed';
 
 export interface Translations {
-  added: string;
+  available: string;
   carousel: string;
   empty: string;
   entityMissing: string;
@@ -108,8 +108,6 @@ export interface Translations {
   resume: string;
   runtime: string;
   timeout: string;
-  today: string;
-  yesterday: string;
 }
 
 export interface EditorTranslations {

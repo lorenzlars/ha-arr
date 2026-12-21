@@ -70,6 +70,7 @@ export const cardStyles = css`
   }
 
   .carousel {
+    --ha-arr-footer-height: 2.5em;
     position: absolute;
     inset: 0;
     display: grid;
@@ -81,6 +82,7 @@ export const cardStyles = css`
   }
 
   .slides {
+    grid-area: 1 / 1;
     display: grid;
     min-height: 0;
   }
@@ -93,7 +95,7 @@ export const cardStyles = css`
     min-height: 0;
     overflow: hidden;
     isolation: isolate;
-    padding: var(--ha-arr-gap);
+    padding: var(--ha-arr-gap) var(--ha-arr-gap) var(--ha-arr-footer-height);
     box-sizing: border-box;
   }
 
@@ -163,6 +165,7 @@ export const cardStyles = css`
 
   .info {
     --ha-arr-text-size: clamp(0.75rem, min(3.6cqi, 5.8cqh), 1.0625rem);
+    --ha-arr-body-size: clamp(0.9375rem, min(4.5cqi, 7.25cqh), 1.3125rem);
     container: ha-arr-info / inline-size;
     position: relative;
     justify-self: stretch;
@@ -175,7 +178,7 @@ export const cardStyles = css`
   }
 
   .title,
-  .meta,
+  .episode-name,
   .overview {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -185,39 +188,72 @@ export const cardStyles = css`
 
   .title {
     -webkit-line-clamp: 2;
-    font-size: clamp(1rem, min(6.5cqi, 9cqh), 2rem);
+    font-size: clamp(1.25rem, min(8.125cqi, 11.25cqh), 2.5rem);
     font-weight: 700;
     line-height: 1.15;
   }
 
+  .episode-name {
+    -webkit-line-clamp: 1;
+    font-size: var(--ha-arr-body-size);
+    font-weight: 600;
+  }
+
   .meta {
-    -webkit-line-clamp: 2;
+    --ha-arr-badge-height: 1.75em;
+    --ha-arr-badge-gap: 0.35em;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--ha-arr-badge-gap);
+    max-height: calc(var(--ha-arr-badge-height) * 2 + var(--ha-arr-badge-gap));
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    list-style: none;
     color: var(--ha-arr-text-muted);
     font-size: var(--ha-arr-text-size);
   }
 
   .meta-part {
-    display: inline-block;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    vertical-align: bottom;
-    white-space: nowrap;
-  }
-
-  .added {
+    --mdc-icon-size: 1.1em;
+    box-sizing: border-box;
     display: flex;
     align-items: center;
-    gap: 0.4em;
-    margin: 0;
-    padding: 0.15em 0.6em 0.15em 0.45em;
+    gap: 0.3em;
+    height: var(--ha-arr-badge-height);
+    max-width: 100%;
+    padding: 0 0.65em 0 0.5em;
     border-radius: 999px;
     background: var(--ha-arr-raised);
     border: 1px solid var(--ha-arr-border);
+    white-space: nowrap;
+  }
+
+  .meta-part ha-icon {
+    flex: none;
+  }
+
+  .meta-part span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .footer {
+    grid-area: 1 / 1;
+    align-self: end;
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4em;
+    height: var(--ha-arr-footer-height);
+    padding: 0 var(--ha-arr-gap);
     color: var(--ha-arr-accent);
-    font-size: var(--ha-arr-text-size);
-    font-variant-numeric: tabular-nums;
     font-weight: 600;
+    pointer-events: none;
   }
 
   .jellyfin-logo {
@@ -240,7 +276,7 @@ export const cardStyles = css`
   .overview {
     -webkit-line-clamp: 3;
     color: var(--ha-arr-text-muted);
-    font-size: var(--ha-arr-text-size);
+    font-size: var(--ha-arr-body-size);
   }
 
   .progress {
@@ -352,14 +388,18 @@ export const cardStyles = css`
   }
 
   @container ha-arr (orientation: landscape) {
+    .carousel {
+      --ha-arr-poster-column: min(66.667cqh, 40%);
+    }
+
     .slide {
       padding: 0;
     }
 
     .stage {
-      grid-template-columns: min(66.667cqh, 40%) minmax(0, 1fr);
+      grid-template-columns: var(--ha-arr-poster-column) minmax(0, 1fr);
       grid-template-rows: minmax(0, 1fr);
-      align-items: center;
+      align-items: stretch;
       justify-items: start;
       max-width: none;
     }
@@ -373,12 +413,23 @@ export const cardStyles = css`
     .info {
       box-sizing: border-box;
       align-items: flex-start;
-      padding: var(--ha-arr-gap) var(--ha-arr-gap) var(--ha-arr-gap) 0;
+      margin-bottom: var(--ha-arr-footer-height);
+      padding: var(--ha-arr-gap) var(--ha-arr-gap) 0 0;
+      overflow: hidden;
       text-align: left;
+    }
+
+    .meta {
+      justify-content: flex-start;
     }
 
     .overview {
       -webkit-line-clamp: 4;
+    }
+
+    .footer {
+      justify-content: flex-start;
+      padding-inline-start: calc(var(--ha-arr-poster-column) + var(--ha-arr-gap));
     }
   }
 
@@ -388,10 +439,13 @@ export const cardStyles = css`
     }
   }
 
-  @container ha-arr (orientation: portrait) and (max-height: 20rem) {
-    .title,
-    .meta {
+  @container ha-arr (orientation: portrait) and (max-height: 24rem) {
+    .title {
       -webkit-line-clamp: 1;
+    }
+
+    .meta {
+      max-height: var(--ha-arr-badge-height);
     }
 
     .overview {
@@ -400,9 +454,7 @@ export const cardStyles = css`
   }
 
   @container ha-arr-info (max-width: 20rem) {
-    .meta-part.genres,
-    .meta-separator:has(+ .genres),
-    .genres:first-child + .meta-separator {
+    .meta-part.genres {
       display: none;
     }
   }

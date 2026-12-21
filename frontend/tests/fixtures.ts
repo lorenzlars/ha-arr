@@ -1,7 +1,5 @@
 import type * as Types from '../src/config/types';
 
-export const FROZEN_NOW = new Date('2026-12-21T12:00:00Z');
-
 export function buildItem(overrides: Partial<Types.Item> = {}): Types.Item {
   return {
     id: 'movie-1',

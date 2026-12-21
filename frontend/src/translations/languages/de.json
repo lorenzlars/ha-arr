@@ -1,5 +1,5 @@
 {
-  "added": "In Jellyfin hinzugefügt",
+  "available": "Jetzt verfügbar",
   "carousel": "Neu in Jellyfin",
   "empty": "In Jellyfin wurde noch nichts hinzugefügt.",
   "entityMissing": "Den Sensor {entity} gibt es nicht. Prüfe unter Einstellungen, Geräte & Dienste, ob HA Arr eingerichtet ist, und wähle den Sensor im Karteneditor neu aus.",
@@ -15,7 +15,5 @@
   "previous": "Zurück",
   "resume": "Fortsetzen",
   "runtime": "{minutes} Min.",
-  "timeout": "HA Arr hat nicht rechtzeitig geantwortet. Die Karte versucht es gleich erneut.",
-  "today": "Heute",
-  "yesterday": "Gestern"
+  "timeout": "HA Arr hat nicht rechtzeitig geantwortet. Die Karte versucht es gleich erneut."
 }

@@ -304,7 +304,7 @@ export class HaArrCard extends LitElement {
     this._failedPosters = new Set([...this._failedPosters, id]);
   };
 
-  private _renderContent(translations: Types.Translations, language: string): TemplateResult {
+  private _renderContent(translations: Types.Translations): TemplateResult {
     const entity = this._config.entity;
     if (entity === '') return Render.renderNotice(translations.noEntity);
 
@@ -325,8 +325,6 @@ export class HaArrCard extends LitElement {
           backdrop: this._config.backdrop,
           failedPosters: this._failedPosters,
           translations,
-          language,
-          now: new Date(),
         },
         {
           onPosterError: this._onPosterError,
@@ -362,7 +360,7 @@ export class HaArrCard extends LitElement {
       class=${classMap({ backdrop: this._config.backdrop })}
       style=${styleMap(Styles.customProperties(this._config))}
     >
-      ${this._renderContent(translations, language)}
+      ${this._renderContent(translations)}
     </ha-card>`;
   }
 }
