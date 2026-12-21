@@ -5,7 +5,7 @@ import { property } from 'lit/decorators.js';
 import * as Constants from '../src/config/constants';
 import type * as Types from '../src/config/types';
 import { HaArrCard } from '../src/ha-arr-card';
-import { buildEpisode, buildHass, buildItem } from '../tests/fixtures';
+import { buildEpisode, buildHass, buildItem, buildSeason } from '../tests/fixtures';
 
 const ICON_PATHS = Mdi as unknown as Record<string, string | undefined>;
 
@@ -126,12 +126,38 @@ const EPISODES: Types.Item[] = [
     overview: 'Margit and Ole settle a twenty-year-old dispute over a parking space.',
     poster_url: poster('Harbour Office', 100),
   }),
+  buildSeason({
+    overview: 'The first winter at the research station, told over eight episodes.',
+    poster_url: poster('Northern Lights', 275),
+  }),
+  buildEpisode({
+    id: 'series-1',
+    name: 'Quiet Harbour',
+    type: 'Series',
+    series_name: null,
+    season_number: null,
+    episode_number: null,
+    year: 2023,
+    genres: ['Crime', 'Drama'],
+    runtime_minutes: null,
+    official_rating: 'FSK-16',
+    overview: 'A detective returns to the island she left as a teenager.',
+    poster_url: poster('Quiet Harbour', 330),
+  }),
 ];
 
 const ITEMS: Record<string, Types.Item[]> = {
   'sensor.demo_movies': MOVIES,
   'sensor.demo_episodes': EPISODES,
-  'sensor.demo_mixed': [MOVIES[0], EPISODES[0], MOVIES[1], EPISODES[1], MOVIES[2]],
+  'sensor.demo_mixed': [
+    MOVIES[0],
+    EPISODES[0],
+    MOVIES[1],
+    EPISODES[2],
+    EPISODES[1],
+    MOVIES[2],
+    EPISODES[3],
+  ],
   'sensor.demo_single': [MOVIES[0]],
   'sensor.demo_no_posters': MOVIES.map((item) => ({ ...item, poster_url: null })),
   'sensor.demo_empty': [],
@@ -162,7 +188,14 @@ interface Variant {
 
 const VARIANTS: Variant[] = [
   { title: 'Movies', config: { entity: 'sensor.demo_movies' } },
-  { title: 'Episodes', config: { entity: 'sensor.demo_episodes' } },
+  { title: 'Episodes, a season and a grouped series', config: { entity: 'sensor.demo_episodes' } },
+  { title: 'Movies and series mixed', config: { entity: 'sensor.demo_mixed' } },
+  { title: 'Movies only', config: { entity: 'sensor.demo_mixed', show_series: false } },
+  { title: 'Series only', config: { entity: 'sensor.demo_mixed', show_movies: false } },
+  {
+    title: 'Both kinds off',
+    config: { entity: 'sensor.demo_mixed', show_movies: false, show_series: false },
+  },
   { title: 'Backdrop', config: { entity: 'sensor.demo_mixed', backdrop: true } },
   { title: 'Without overview', config: { entity: 'sensor.demo_mixed', show_overview: false } },
   {
@@ -174,9 +207,16 @@ const VARIANTS: Variant[] = [
     config: { entity: 'sensor.demo_episodes', accent_color: '#e91e63' },
   },
   {
-    title: 'Random order, fast slides, at most 3 items',
-    config: { entity: 'sensor.demo_mixed', random_order: true, slide_duration: 3, max_items: 3 },
+    title: 'Random order, fast slides, 2 movies and 1 series',
+    config: {
+      entity: 'sensor.demo_mixed',
+      random_order: true,
+      slide_duration: 3,
+      movies_count: 2,
+      series_count: 1,
+    },
   },
+  { title: 'Interactive', config: { entity: 'sensor.demo_mixed', interactive: true } },
   { title: 'German', config: { entity: 'sensor.demo_episodes', language: 'de' } },
   { title: 'Single item', config: { entity: 'sensor.demo_single' } },
   { title: 'Without posters', config: { entity: 'sensor.demo_no_posters' } },

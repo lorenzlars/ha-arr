@@ -5,6 +5,7 @@ export function buildItem(overrides: Partial<Types.Item> = {}): Types.Item {
     id: 'movie-1',
     name: 'Arrival',
     type: 'Movie',
+    kind: 'movie',
     series_name: null,
     season_number: null,
     episode_number: null,
@@ -24,6 +25,7 @@ export function buildEpisode(overrides: Partial<Types.Item> = {}): Types.Item {
     id: 'episode-1',
     name: 'The Long Night',
     type: 'Episode',
+    kind: 'series',
     series_name: 'Northern Lights',
     season_number: 1,
     episode_number: 2,
@@ -31,6 +33,17 @@ export function buildEpisode(overrides: Partial<Types.Item> = {}): Types.Item {
     genres: [],
     runtime_minutes: 52,
     official_rating: null,
+    ...overrides,
+  });
+}
+
+export function buildSeason(overrides: Partial<Types.Item> = {}): Types.Item {
+  return buildEpisode({
+    id: 'season-1',
+    name: 'Season 1',
+    type: 'Season',
+    episode_number: null,
+    runtime_minutes: null,
     ...overrides,
   });
 }

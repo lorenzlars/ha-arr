@@ -16,6 +16,39 @@ export interface FailureDescription {
   detail: string;
 }
 
+const KINDS: ReadonlyArray<Types.Kind> = ['movie', 'series'];
+
+export const SELECTION_KEYS = [
+  'show_movies',
+  'movies_count',
+  'show_series',
+  'series_count',
+  'random_order',
+] as const;
+
+export type Selection = Pick<Types.Config, (typeof SELECTION_KEYS)[number]>;
+
+function newestOf(
+  items: ReadonlyArray<Types.Item>,
+  kind: Types.Kind,
+  shown: boolean,
+  count: number,
+): Types.Item[] {
+  return shown ? items.filter((item) => item.kind === kind).slice(0, count) : [];
+}
+
+export function visibleItems(
+  items: ReadonlyArray<Types.Item>,
+  shuffled: ReadonlyArray<Types.Item>,
+  selection: Selection,
+): ReadonlyArray<Types.Item> {
+  const chosen = new Set([
+    ...newestOf(items, 'movie', selection.show_movies, selection.movies_count),
+    ...newestOf(items, 'series', selection.show_series, selection.series_count),
+  ]);
+  return (selection.random_order ? shuffled : items).filter((item) => chosen.has(item));
+}
+
 export async function fetchItems(hass: Types.Hass, entityId: string): Promise<Types.Item[]> {
   const response = await Helpers.withTimeout(
     hass.callWS<unknown>({ type: Constants.WEBSOCKET.ITEMS_COMMAND, entity_id: entityId }),
@@ -40,7 +73,7 @@ export function parseItemsResponse(response: unknown): Types.Item[] {
   const dropped = response.items.length - items.length;
   if (dropped > 0) {
     Logger.warn(
-      `Skipped ${dropped} of ${response.items.length} items from HA Arr that lack a usable id, name, type or date_added.`,
+      `Skipped ${dropped} of ${response.items.length} items from HA Arr that lack a usable id, name, type, kind or date_added.`,
     );
   }
 
@@ -76,13 +109,15 @@ export function toItem(value: unknown): Types.Item | undefined {
   const id = Config.toValidString(value.id);
   const name = Config.toValidString(value.name);
   const type = Config.toValidString(value.type);
+  const kind = KINDS.find((candidate) => candidate === value.kind);
   const dateAdded = toValidDate(value.date_added);
-  if (!id || !name || !type || !dateAdded) return undefined;
+  if (!id || !name || !type || !kind || !dateAdded) return undefined;
 
   return {
     id,
     name,
     type,
+    kind,
     series_name: Config.toValidString(value.series_name) ?? null,
     season_number: toCount(value.season_number),
     episode_number: toCount(value.episode_number),

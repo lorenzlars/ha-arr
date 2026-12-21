@@ -35,28 +35,32 @@ export const SCHEMA: ReadonlyArray<FormSchema> = [
     type: 'grid',
     name: '',
     schema: [
+      { name: 'show_movies', selector: { boolean: {} } },
       {
-        name: 'max_items',
+        name: 'movies_count',
         selector: {
-          number: {
-            min: Constants.LIMITS.MAX_ITEMS_MIN,
-            max: Constants.LIMITS.MAX_ITEMS_MAX,
-            mode: 'box',
-          },
+          number: { min: Constants.LIMITS.COUNT_MIN, max: Constants.LIMITS.COUNT_MAX, mode: 'box' },
         },
       },
+      { name: 'show_series', selector: { boolean: {} } },
       {
-        name: 'slide_duration',
+        name: 'series_count',
         selector: {
-          number: {
-            min: Constants.LIMITS.SLIDE_DURATION_MIN,
-            max: Constants.LIMITS.SLIDE_DURATION_MAX,
-            mode: 'box',
-            unit_of_measurement: 's',
-          },
+          number: { min: Constants.LIMITS.COUNT_MIN, max: Constants.LIMITS.COUNT_MAX, mode: 'box' },
         },
       },
     ],
+  },
+  {
+    name: 'slide_duration',
+    selector: {
+      number: {
+        min: Constants.LIMITS.SLIDE_DURATION_MIN,
+        max: Constants.LIMITS.SLIDE_DURATION_MAX,
+        mode: 'box',
+        unit_of_measurement: 's',
+      },
+    },
   },
   {
     type: 'grid',
@@ -65,6 +69,7 @@ export const SCHEMA: ReadonlyArray<FormSchema> = [
       { name: 'show_overview', selector: { boolean: {} } },
       { name: 'backdrop', selector: { boolean: {} } },
       { name: 'random_order', selector: { boolean: {} } },
+      { name: 'interactive', selector: { boolean: {} } },
     ],
   },
   {

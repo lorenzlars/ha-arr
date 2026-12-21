@@ -20,8 +20,8 @@ export const LOGGING = {
 };
 
 export const LIMITS = {
-  MAX_ITEMS_MIN: 1,
-  MAX_ITEMS_MAX: 30,
+  COUNT_MIN: 1,
+  COUNT_MAX: 30,
   SLIDE_DURATION_MIN: 3,
   SLIDE_DURATION_MAX: 600,
 };
@@ -47,7 +47,6 @@ export const WEBSOCKET = {
 export const UI = {
   GENRE_SEPARATOR: ', ',
   MAX_GENRES: 3,
-  EPISODE_TYPE: 'Episode',
 };
 
 export const META_ICONS: Record<Types.MetaKind, string> = {

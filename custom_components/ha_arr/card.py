@@ -137,6 +137,7 @@ def _serialize_item(
         "id": item.id,
         "name": item.name,
         "type": item.type,
+        "kind": item.kind,
         "series_name": item.series_name,
         "season_number": item.season_number,
         "episode_number": item.episode_number,

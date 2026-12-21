@@ -6,21 +6,29 @@ import * as Logger from '../utils/logger';
 export const DEFAULT_CONFIG: Types.Config = {
   type: `custom:${Constants.CARD.TYPE}`,
   entity: '',
-  max_items: 10,
+  show_movies: true,
+  movies_count: 10,
+  show_series: true,
+  series_count: 10,
   slide_duration: 12,
   show_overview: true,
   backdrop: false,
   accent_color: 'primary',
   random_order: false,
+  interactive: false,
 };
 
 export const OPTIONAL_KEYS = [
-  'max_items',
+  'show_movies',
+  'movies_count',
+  'show_series',
+  'series_count',
   'slide_duration',
   'show_overview',
   'backdrop',
   'accent_color',
   'random_order',
+  'interactive',
 ] as const;
 
 export function toValidNumber(
@@ -79,11 +87,29 @@ export function mergeConfig(raw: Record<string, unknown>): Types.Config {
   return {
     type: toValidString(raw.type) ?? DEFAULT_CONFIG.type,
     entity: toValidString(raw.entity) ?? '',
-    max_items: checked(
+    show_movies: checked(
       raw,
-      'max_items',
-      toValidInteger(raw.max_items, Constants.LIMITS.MAX_ITEMS_MIN, Constants.LIMITS.MAX_ITEMS_MAX),
-      DEFAULT_CONFIG.max_items,
+      'show_movies',
+      toValidBoolean(raw.show_movies),
+      DEFAULT_CONFIG.show_movies,
+    ),
+    movies_count: checked(
+      raw,
+      'movies_count',
+      toValidInteger(raw.movies_count, Constants.LIMITS.COUNT_MIN, Constants.LIMITS.COUNT_MAX),
+      DEFAULT_CONFIG.movies_count,
+    ),
+    show_series: checked(
+      raw,
+      'show_series',
+      toValidBoolean(raw.show_series),
+      DEFAULT_CONFIG.show_series,
+    ),
+    series_count: checked(
+      raw,
+      'series_count',
+      toValidInteger(raw.series_count, Constants.LIMITS.COUNT_MIN, Constants.LIMITS.COUNT_MAX),
+      DEFAULT_CONFIG.series_count,
     ),
     slide_duration: checked(
       raw,
@@ -113,6 +139,12 @@ export function mergeConfig(raw: Record<string, unknown>): Types.Config {
       'random_order',
       toValidBoolean(raw.random_order),
       DEFAULT_CONFIG.random_order,
+    ),
+    interactive: checked(
+      raw,
+      'interactive',
+      toValidBoolean(raw.interactive),
+      DEFAULT_CONFIG.interactive,
     ),
     ...(language ? { language } : {}),
   };

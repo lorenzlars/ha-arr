@@ -14,11 +14,15 @@ describe('the visual editor offers every option', () => {
   it('lists each option of the card once', () => {
     expect(fieldNames(Schema.SCHEMA)).toEqual([
       'entity',
-      'max_items',
+      'show_movies',
+      'movies_count',
+      'show_series',
+      'series_count',
       'slide_duration',
       'show_overview',
       'backdrop',
       'random_order',
+      'interactive',
       'accent_color',
       'language',
     ]);
@@ -47,12 +51,16 @@ describe('the visual editor writes only what differs from the defaults', () => {
   it('shows the defaults for options the configuration leaves out', () => {
     expect(Schema.formData({ entity: 'sensor.a' })).toEqual({
       entity: 'sensor.a',
-      max_items: 10,
+      show_movies: true,
+      movies_count: 10,
+      show_series: true,
+      series_count: 10,
       slide_duration: 12,
       show_overview: true,
       backdrop: false,
       accent_color: 'primary',
       random_order: false,
+      interactive: false,
     });
   });
 

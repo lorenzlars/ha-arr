@@ -19,7 +19,14 @@ from homeassistant.helpers import entity_registry as er
 
 from custom_components.ha_arr.card import WWW_DIR, card_version
 
-from .conftest import EPISODE_ID, JELLYFIN_URL, MOVIE_ID, SEASON_ID, SERIES_ID
+from .conftest import (
+    EPISODE_ID,
+    JELLYFIN_URL,
+    MOVIE_ID,
+    SEASON_ID,
+    SERIES_ID,
+    mock_latest,
+)
 
 ENTITY_ID = "sensor.jellyfin_lars_recently_added"
 MOVIE_POSTER = f"{JELLYFIN_URL}/Items/{MOVIE_ID}/Images/Primary"
@@ -69,6 +76,7 @@ async def test_items_are_returned_newest_first_with_signed_posters(
         "id": MOVIE_ID,
         "name": "Harbour Lights",
         "type": "Movie",
+        "kind": "movie",
         "series_name": None,
         "season_number": None,
         "episode_number": None,
@@ -80,6 +88,7 @@ async def test_items_are_returned_newest_first_with_signed_posters(
         "date_added": "2026-12-20T18:30:00.123456+00:00",
     }
     assert episode["name"] == "The Long Night"
+    assert episode["kind"] == "series"
     assert episode["series_name"] == "Northern Lights"
     assert episode["poster_url"].startswith(f"{poster_prefix}/{SERIES_ID}?authSig=")
 
@@ -90,9 +99,9 @@ async def test_items_without_poster_have_no_poster_url(
     config_entry: MockConfigEntry,
     hass_ws_client: WebSocketGenerator,
 ) -> None:
-    aioclient_mock.get(
-        f"{JELLYFIN_URL}/Items/Latest",
-        json=[
+    mock_latest(
+        aioclient_mock,
+        movies=[
             {
                 "Id": MOVIE_ID,
                 "Name": "No artwork",
@@ -100,6 +109,7 @@ async def test_items_without_poster_have_no_poster_url(
                 "DateCreated": "2026-12-20T18:30:00Z",
             }
         ],
+        series=[],
     )
     config_entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(config_entry.entry_id)

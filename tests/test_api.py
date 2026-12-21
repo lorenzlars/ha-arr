@@ -21,11 +21,13 @@ from .conftest import (
     CLIENT_DEVICE_ID,
     EPISODE_ID,
     JELLYFIN_URL,
-    LATEST_PAYLOAD,
+    LATEST_MOVIES,
+    LATEST_SERIES,
     MOVIE_ID,
     SEASON_ID,
     SERIES_ID,
     USER_ID,
+    mock_latest,
 )
 
 
@@ -38,7 +40,7 @@ async def _client(hass: HomeAssistant) -> JellyfinClient:
 async def test_latest_items_are_parsed_newest_first(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
-    aioclient_mock.get(f"{JELLYFIN_URL}/Items/Latest", json=LATEST_PAYLOAD)
+    mock_latest(aioclient_mock, movies=LATEST_MOVIES, series=LATEST_SERIES)
 
     items = await (await _client(hass)).async_get_latest(USER_ID, 30)
 
@@ -46,6 +48,7 @@ async def test_latest_items_are_parsed_newest_first(
     movie, episode, season = items
     assert movie.name == "Harbour Lights"
     assert movie.type == "Movie"
+    assert movie.kind == "movie"
     assert movie.year == 2025
     assert movie.genres == ("Drama", "Mystery")
     assert movie.runtime_minutes == 117
@@ -54,29 +57,61 @@ async def test_latest_items_are_parsed_newest_first(
     assert movie.date_added == datetime(2026, 12, 20, 18, 30, 0, 123456, tzinfo=UTC)
     assert movie.poster_item_id == MOVIE_ID
     assert episode.name == "The Long Night"
+    assert episode.kind == "series"
     assert episode.series_name == "Northern Lights"
     assert episode.season_number == 2
     assert episode.episode_number == 5
     assert episode.runtime_minutes == 44
     assert episode.genres == ()
     assert episode.poster_item_id == SERIES_ID
+    assert season.kind == "series"
+    assert season.series_name == "Northern Lights"
+    assert season.season_number == 1
+    assert season.episode_number is None
     assert season.poster_item_id == SERIES_ID
 
 
-async def test_latest_request_carries_user_fields_and_auth_header(
+async def test_a_grouped_series_is_dated_by_its_newest_episode(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    grouped = {
+        "Id": SERIES_ID,
+        "Name": "Northern Lights",
+        "Type": "Series",
+        "ChildCount": 3,
+        "DateCreated": "2025-03-01T09:00:00Z",
+        "DateLastMediaAdded": "2026-12-21T07:00:00Z",
+        "ImageTags": {"Primary": "series-tag"},
+    }
+    mock_latest(aioclient_mock, movies=LATEST_MOVIES, series=[grouped])
+
+    items = await (await _client(hass)).async_get_latest(USER_ID, 30)
+
+    assert [item.id for item in items] == [SERIES_ID, MOVIE_ID]
+    series = items[0]
+    assert series.kind == "series"
+    assert series.date_added == datetime(2026, 12, 21, 7, 0, tzinfo=UTC)
+    assert series.poster_item_id == SERIES_ID
+
+
+async def test_latest_requests_movies_and_series_apart_with_user_fields_and_auth(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
     aioclient_mock.get(f"{JELLYFIN_URL}/Items/Latest", json=[])
 
     await (await _client(hass)).async_get_latest(USER_ID, 30)
 
+    urls = [url for _, url, _, _ in aioclient_mock.mock_calls]
+    assert [url.query["includeItemTypes"] for url in urls] == ["Movie", "Episode"]
+    assert all("groupItems" not in url.query for url in urls)
     _, url, _, headers = aioclient_mock.mock_calls[0]
     manifest = Path(__file__).parent.parent / "custom_components/ha_arr/manifest.json"
     version = json.loads(manifest.read_text())["version"]
     assert url.query["userId"] == USER_ID
     assert url.query["limit"] == "30"
     assert url.query["fields"] == (
-        "Overview,Genres,DateCreated,ProductionYear,OfficialRating,RunTimeTicks"
+        "Overview,Genres,DateCreated,DateLastMediaAdded,ProductionYear,"
+        "OfficialRating,RunTimeTicks"
     )
     assert headers["Authorization"] == (
         f'MediaBrowser Client="HA Arr", Device="Home Assistant", '
@@ -87,9 +122,9 @@ async def test_latest_request_carries_user_fields_and_auth_header(
 async def test_malformed_items_are_dropped_without_losing_the_rest(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
-    aioclient_mock.get(
-        f"{JELLYFIN_URL}/Items/Latest",
-        json=[
+    mock_latest(
+        aioclient_mock,
+        movies=[
             "not an item",
             {"Name": "No id", "Type": "Movie", "DateCreated": "2026-12-20T10:00:00Z"},
             {
@@ -116,8 +151,9 @@ async def test_malformed_items_are_dropped_without_losing_the_rest(
                 "Overview": "",
                 "ImageTags": ["Primary"],
             },
-            *LATEST_PAYLOAD,
+            *LATEST_MOVIES,
         ],
+        series=LATEST_SERIES,
     )
 
     items = await (await _client(hass)).async_get_latest(USER_ID, 30)

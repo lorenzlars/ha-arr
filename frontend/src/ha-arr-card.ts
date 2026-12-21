@@ -123,13 +123,12 @@ export class HaArrCard extends LitElement {
       void this._load();
     } else if (this._config.slide_duration !== previous.slide_duration) {
       this._restartSlide();
-    } else if (
-      this._config.max_items !== previous.max_items ||
-      this._config.random_order !== previous.random_order
-    ) {
+    } else if (Items.SELECTION_KEYS.some((key) => this._config[key] !== previous[key])) {
       this._index = Carousel.indexAfterRefresh(previousVisible, this._index, this._visibleItems);
       this._restartSlide();
     }
+
+    if (this._paused && !this._config.interactive) this._togglePause();
   }
 
   public getCardSize(): number {
@@ -155,9 +154,7 @@ export class HaArrCard extends LitElement {
   }
 
   private get _visibleItems(): ReadonlyArray<Types.Item> {
-    const newest = this._items.slice(0, this._config.max_items);
-    if (!this._config.random_order) return newest;
-    return this._shuffled.filter((item) => newest.includes(item));
+    return Items.visibleItems(this._items, this._shuffled, this._config);
   }
 
   private async _load(): Promise<void> {
@@ -323,6 +320,7 @@ export class HaArrCard extends LitElement {
           paused: this._paused,
           showOverview: this._config.show_overview,
           backdrop: this._config.backdrop,
+          interactive: this._config.interactive,
           failedPosters: this._failedPosters,
           translations,
         },

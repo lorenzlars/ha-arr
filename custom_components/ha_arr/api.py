@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from http import HTTPStatus
 import logging
 import re
+from typing import Final, Literal
 
 import aiohttp
 
@@ -21,7 +22,14 @@ ITEM_ID_PATTERN = re.compile(r"[0-9a-f]{32}")
 POSTER_MAX_WIDTH = 720
 REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=10)
 TICKS_PER_MINUTE = 600_000_000
-LATEST_FIELDS = "Overview,Genres,DateCreated,ProductionYear,OfficialRating,RunTimeTicks"
+LATEST_FIELDS = (
+    "Overview,Genres,DateCreated,DateLastMediaAdded,ProductionYear,OfficialRating,"
+    "RunTimeTicks"
+)
+
+type ItemKind = Literal["movie", "series"]
+
+LATEST_ITEM_TYPES: Final[dict[ItemKind, str]] = {"movie": "Movie", "series": "Episode"}
 
 
 class JellyfinError(Exception):
@@ -53,6 +61,7 @@ class JellyfinItem:
     id: str
     name: str
     type: str
+    kind: ItemKind
     series_name: str | None
     season_number: int | None
     episode_number: int | None
@@ -107,21 +116,27 @@ class JellyfinClient:
         ]
 
     async def async_get_latest(self, user_id: str, limit: int) -> list[JellyfinItem]:
-        payload = await self._get_json(
-            "/Items/Latest",
-            {
-                "userId": user_id,
-                "limit": str(limit),
-                "fields": LATEST_FIELDS,
-                "enableImageTypes": "Primary",
-                "imageTypeLimit": "1",
-            },
-        )
-        if not isinstance(payload, list):
-            raise JellyfinError("Jellyfin answered /Items/Latest without a list")
-        items = [item for raw in payload if (item := _parse_item(raw)) is not None]
-        if dropped := len(payload) - len(items):
-            _LOGGER.debug("Dropped %s malformed items from /Items/Latest", dropped)
+        items: list[JellyfinItem] = []
+        for kind, item_type in LATEST_ITEM_TYPES.items():
+            payload = await self._get_json(
+                "/Items/Latest",
+                {
+                    "userId": user_id,
+                    "includeItemTypes": item_type,
+                    "limit": str(limit),
+                    "fields": LATEST_FIELDS,
+                    "enableImageTypes": "Primary",
+                    "imageTypeLimit": "1",
+                },
+            )
+            if not isinstance(payload, list):
+                raise JellyfinError("Jellyfin answered /Items/Latest without a list")
+            parsed = [
+                item for raw in payload if (item := _parse_item(raw, kind)) is not None
+            ]
+            if dropped := len(payload) - len(parsed):
+                _LOGGER.debug("Dropped %s malformed items from /Items/Latest", dropped)
+            items.extend(parsed)
         return sorted(items, key=lambda item: item.date_added, reverse=True)
 
     @asynccontextmanager
@@ -179,13 +194,15 @@ def _raise_for_status(response: aiohttp.ClientResponse, path: str) -> None:
         raise JellyfinError(f"Jellyfin answered {path} with HTTP {response.status}")
 
 
-def _parse_item(raw: object) -> JellyfinItem | None:
+def _parse_item(raw: object, kind: ItemKind) -> JellyfinItem | None:
     if not isinstance(raw, dict):
         return None
     item_id = raw.get("Id")
     name = raw.get("Name")
     item_type = raw.get("Type")
-    date_added = _parse_datetime(raw.get("DateCreated"))
+    date_added = _parse_datetime(raw.get("DateLastMediaAdded")) or _parse_datetime(
+        raw.get("DateCreated")
+    )
     if not (
         isinstance(item_id, str)
         and ITEM_ID_PATTERN.fullmatch(item_id)
@@ -199,6 +216,7 @@ def _parse_item(raw: object) -> JellyfinItem | None:
     ticks = _int_or_none(raw.get("RunTimeTicks"))
     image_tags = raw.get("ImageTags")
     series_id = raw.get("SeriesId")
+    is_season = item_type == "Season"
     has_own_poster = (
         item_type != "Episode"
         and isinstance(image_tags, dict)
@@ -214,9 +232,12 @@ def _parse_item(raw: object) -> JellyfinItem | None:
         id=item_id,
         name=name,
         type=item_type,
+        kind=kind,
         series_name=_str_or_none(raw.get("SeriesName")),
-        season_number=_int_or_none(raw.get("ParentIndexNumber")),
-        episode_number=_int_or_none(raw.get("IndexNumber")),
+        season_number=_int_or_none(
+            raw.get("IndexNumber" if is_season else "ParentIndexNumber")
+        ),
+        episode_number=None if is_season else _int_or_none(raw.get("IndexNumber")),
         year=_int_or_none(raw.get("ProductionYear")),
         genres=(
             tuple(genre for genre in genres if isinstance(genre, str))

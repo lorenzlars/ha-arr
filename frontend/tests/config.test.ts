@@ -8,35 +8,45 @@ describe('the card configuration falls back to defaults for unusable values', ()
     expect(Config.mergeConfig({ type: 'custom:ha-arr-card', entity: 'sensor.a' })).toEqual({
       type: 'custom:ha-arr-card',
       entity: 'sensor.a',
-      max_items: 10,
+      show_movies: true,
+      movies_count: 10,
+      show_series: true,
+      series_count: 10,
       slide_duration: 12,
       show_overview: true,
       backdrop: false,
       accent_color: 'primary',
       random_order: false,
+      interactive: false,
     });
   });
 
   it('keeps valid values, including numbers written as text in YAML', () => {
     const config = Config.mergeConfig({
       entity: ' sensor.a ',
-      max_items: '30',
+      show_movies: false,
+      movies_count: '30',
+      series_count: 5,
       slide_duration: 4.5,
       show_overview: false,
       backdrop: true,
       accent_color: ' red ',
       random_order: true,
+      interactive: true,
       language: 'de',
     });
 
     expect(config).toMatchObject({
       entity: 'sensor.a',
-      max_items: 30,
+      show_movies: false,
+      movies_count: 30,
+      series_count: 5,
       slide_duration: 4.5,
       show_overview: false,
       backdrop: true,
       accent_color: 'red',
       random_order: true,
+      interactive: true,
       language: 'de',
     });
   });
@@ -44,14 +54,18 @@ describe('the card configuration falls back to defaults for unusable values', ()
   it('replaces an out-of-range or wrongly typed value with its default without touching the others', () => {
     const config = Config.mergeConfig({
       entity: 'sensor.a',
-      max_items: 31,
+      movies_count: 31,
+      series_count: 0,
+      show_series: 'no',
       slide_duration: 1,
       show_overview: 'yes',
       backdrop: true,
       random_order: 'yes',
     });
 
-    expect(config.max_items).toBe(10);
+    expect(config.movies_count).toBe(10);
+    expect(config.series_count).toBe(10);
+    expect(config.show_series).toBe(true);
     expect(config.slide_duration).toBe(12);
     expect(config.show_overview).toBe(true);
     expect(config.backdrop).toBe(true);
@@ -59,7 +73,7 @@ describe('the card configuration falls back to defaults for unusable values', ()
   });
 
   it('rejects a fractional number of items', () => {
-    expect(Config.mergeConfig({ max_items: 2.5 }).max_items).toBe(10);
+    expect(Config.mergeConfig({ movies_count: 2.5 }).movies_count).toBe(10);
   });
 
   it('leaves the language out when it is empty', () => {

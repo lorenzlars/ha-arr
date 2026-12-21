@@ -13,6 +13,7 @@ export interface CarouselView {
   paused: boolean;
   showOverview: boolean;
   backdrop: boolean;
+  interactive: boolean;
   failedPosters: ReadonlySet<string>;
   translations: Types.Translations;
 }
@@ -114,16 +115,12 @@ function renderControls(view: CarouselView, handlers: CarouselHandlers): Templat
   </div>`;
 }
 
-function renderStatus(view: CarouselView): TemplateResult {
+function renderStatus(view: CarouselView): TemplateResult | typeof nothing {
+  if (!view.paused) return nothing;
   return html`<div class="status">
-    ${
-      view.paused
-        ? html`<span class="paused-pill"
-            ><span class="visually-hidden">${view.translations.paused}</span></span
-          >`
-        : nothing
-    }
-    <span class="counter">${view.index + 1} / ${view.items.length}</span>
+    <span class="paused-pill"
+      ><span class="visually-hidden">${view.translations.paused}</span></span
+    >
   </div>`;
 }
 
@@ -148,8 +145,8 @@ export function renderCarousel(view: CarouselView, handlers: CarouselHandlers): 
     role="region"
     aria-roledescription="carousel"
     aria-label=${view.translations.carousel}
-    tabindex="0"
-    @keydown=${handlers.onKeyDown}
+    tabindex=${view.interactive ? '0' : nothing}
+    @keydown=${view.interactive ? handlers.onKeyDown : nothing}
   >
     <div class="slides" aria-live=${view.paused || !multiple ? 'polite' : 'off'}>
       ${
@@ -171,7 +168,7 @@ export function renderCarousel(view: CarouselView, handlers: CarouselHandlers): 
     </div>
     ${
       multiple
-        ? html`${renderProgress(view)}${renderControls(view, handlers)}${renderPreload(view)}`
+        ? html`${renderProgress(view)}${view.interactive ? renderControls(view, handlers) : nothing}${renderPreload(view)}`
         : nothing
     }
   </div>`;

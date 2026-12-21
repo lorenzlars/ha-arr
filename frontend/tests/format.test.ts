@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildEpisode, buildItem } from './fixtures';
+import { buildEpisode, buildItem, buildSeason } from './fixtures';
 import * as Localize from '../src/translations/localize';
 import * as Format from '../src/utils/format';
 
@@ -59,6 +59,32 @@ describe('the meta line lists what is known about an item', () => {
     expect(Format.episodeCode(buildEpisode({ season_number: null, episode_number: 7 }))).toBe(
       'E07',
     );
+  });
+
+  it('shows a season under its series title with the season name and number', () => {
+    const season = buildSeason();
+    expect(Format.displayTitle(season)).toBe('Northern Lights');
+    expect(Format.episodeName(season)).toBe('Season 1');
+    expect(texts(Format.metaParts(season, en))).toEqual(['S01', '2026']);
+  });
+
+  it('shows a grouped series under its own name', () => {
+    const series = buildEpisode({
+      name: 'Northern Lights',
+      type: 'Series',
+      series_name: null,
+      season_number: null,
+      episode_number: null,
+    });
+    expect(Format.displayTitle(series)).toBe('Northern Lights');
+    expect(Format.episodeName(series)).toBeUndefined();
+    expect(texts(Format.metaParts(series, en))).toEqual(['2026', '52 min']);
+  });
+
+  it('treats a movie with a series name like any other movie', () => {
+    const movie = buildItem({ series_name: 'Arrival Collection', episode_number: 1 });
+    expect(Format.displayTitle(movie)).toBe('Arrival');
+    expect(Format.episodeName(movie)).toBeUndefined();
   });
 
   it('treats an episode without series like any other item', () => {

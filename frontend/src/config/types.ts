@@ -1,19 +1,26 @@
 export interface Config {
   type: string;
   entity: string;
-  max_items: number;
+  show_movies: boolean;
+  movies_count: number;
+  show_series: boolean;
+  series_count: number;
   slide_duration: number;
   show_overview: boolean;
   backdrop: boolean;
   accent_color: string;
   random_order: boolean;
+  interactive: boolean;
   language?: string;
 }
+
+export type Kind = 'movie' | 'series';
 
 export interface Item {
   id: string;
   name: string;
   type: string;
+  kind: Kind;
   series_name: string | null;
   season_number: number | null;
   episode_number: number | null;
@@ -117,14 +124,22 @@ export interface EditorTranslations {
   backdropLabel: string;
   entityHelper: string;
   entityLabel: string;
+  interactiveHelper: string;
+  interactiveLabel: string;
   languageHelper: string;
   languageLabel: string;
-  maxItemsHelper: string;
-  maxItemsLabel: string;
+  moviesCountHelper: string;
+  moviesCountLabel: string;
   randomOrderHelper: string;
   randomOrderLabel: string;
+  seriesCountHelper: string;
+  seriesCountLabel: string;
+  showMoviesHelper: string;
+  showMoviesLabel: string;
   showOverviewHelper: string;
   showOverviewLabel: string;
+  showSeriesHelper: string;
+  showSeriesLabel: string;
   slideDurationHelper: string;
   slideDurationLabel: string;
 }

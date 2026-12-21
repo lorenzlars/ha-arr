@@ -51,8 +51,7 @@ function press(card: HaArrCard, key: string): void {
 async function slides(card: HaArrCard, count: number): Promise<string[]> {
   const order: string[] = [];
   for (let step = 0; step < count; step++) {
-    const [position] = (text(card, '.counter') ?? '').split(' / ');
-    order[Number(position) - 1] = text(card, '.slide.entering .title') ?? '';
+    order.push(text(card, '.slide.entering .title') ?? '');
     press(card, 'ArrowRight');
     await card.updateComplete;
   }
@@ -66,12 +65,11 @@ afterEach(() => {
 });
 
 describe('the card shows the newest items as a carousel', () => {
-  it('starts with the newest item and counts the slides', async () => {
+  it('starts with the newest item', async () => {
     const { hass } = hassAnswering(() => Promise.resolve({ items: [buildItem(), buildEpisode()] }));
     const card = await mount(hass);
 
     expect(text(card, '.slide.entering .title')).toBe('Arrival');
-    expect(text(card, '.slide.entering .poster-frame .counter')).toBe('1 / 2');
   });
 
   it('shows every detail as a badge with its own decorative icon', async () => {
@@ -136,7 +134,7 @@ describe('the card shows the newest items as a carousel', () => {
 
   it('lets the old slide fade out completely before the new one fades in', async () => {
     const { hass } = hassAnswering(() => Promise.resolve({ items: [buildItem(), buildEpisode()] }));
-    const card = await mount(hass);
+    const card = await mount(hass, { interactive: true });
     vi.useFakeTimers();
 
     press(card, 'ArrowRight');
@@ -156,12 +154,11 @@ describe('the card shows the newest items as a carousel', () => {
 
   it('moves on with the arrow keys and pauses with space', async () => {
     const { hass } = hassAnswering(() => Promise.resolve({ items: [buildItem(), buildEpisode()] }));
-    const card = await mount(hass);
+    const card = await mount(hass, { interactive: true });
 
     press(card, 'ArrowRight');
     await card.updateComplete;
     expect(text(card, '.slide.entering .title')).toBe('Northern Lights');
-    expect(text(card, '.counter')).toBe('2 / 2');
 
     press(card, ' ');
     await card.updateComplete;
@@ -169,13 +166,49 @@ describe('the card shows the newest items as a carousel', () => {
     expect(card.shadowRoot?.querySelector('.progress-bar.paused')).not.toBeNull();
   });
 
+  it('ignores keys, taps and swipes unless interaction is allowed', async () => {
+    const { hass } = hassAnswering(() => Promise.resolve({ items: [buildItem(), buildEpisode()] }));
+    const card = await mount(hass);
+
+    press(card, 'ArrowRight');
+    press(card, ' ');
+    await card.updateComplete;
+
+    expect(text(card, '.slide.entering .title')).toBe('Arrival');
+    expect(card.shadowRoot?.querySelector('.paused-pill')).toBeNull();
+    expect(card.shadowRoot?.querySelector('.carousel')?.hasAttribute('tabindex')).toBe(false);
+    expect(card.shadowRoot?.querySelector('.controls')).toBeNull();
+    expect(card.shadowRoot?.querySelector('.progress')).not.toBeNull();
+  });
+
+  it('can be focused and offers the tap zones when interaction is allowed', async () => {
+    const { hass } = hassAnswering(() => Promise.resolve({ items: [buildItem(), buildEpisode()] }));
+    const card = await mount(hass, { interactive: true });
+
+    expect(card.shadowRoot?.querySelector('.carousel')?.getAttribute('tabindex')).toBe('0');
+    expect(card.shadowRoot?.querySelectorAll('.controls button')).toHaveLength(3);
+  });
+
+  it('resumes a paused card when interaction is switched off', async () => {
+    const { hass } = hassAnswering(() => Promise.resolve({ items: [buildItem(), buildEpisode()] }));
+    const card = await mount(hass, { interactive: true });
+    press(card, ' ');
+    await card.updateComplete;
+
+    configure(card, {});
+    await card.updateComplete;
+
+    expect(card.shadowRoot?.querySelector('.paused-pill')).toBeNull();
+    expect(card.shadowRoot?.querySelector('.progress-bar.paused')).toBeNull();
+  });
+
   it('shows no more items than configured', async () => {
     const { hass } = hassAnswering(() =>
       Promise.resolve({ items: [buildItem({ id: 'a' }), buildItem({ id: 'b' })] }),
     );
-    const card = await mount(hass, { max_items: 1 });
+    const card = await mount(hass, { movies_count: 1 });
 
-    expect(card.shadowRoot?.querySelector('.counter')).toBeNull();
+    expect(card.shadowRoot?.querySelector('.progress')).toBeNull();
     expect(card.shadowRoot?.querySelectorAll('.slide')).toHaveLength(1);
   });
 
@@ -296,27 +329,10 @@ describe('the card shows the items in random order when asked to', () => {
     });
   }
 
-  it('keeps the newest first while the option is off', async () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0);
-    const { hass } = hassAnswering(() => Promise.resolve({ items }));
-    const card = await mount(hass);
-
-    expect(await slides(card, 4)).toEqual(['A', 'B', 'C', 'D']);
-  });
-
-  it('shuffles exactly the newest items the card is set to show', async () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0);
-    const { hass } = hassAnswering(() => Promise.resolve({ items }));
-    const card = await mount(hass, { random_order: true, max_items: 3 });
-
-    expect(text(card, '.counter')).toBe('1 / 3');
-    expect(await slides(card, 3)).toEqual(['B', 'C', 'A']);
-  });
-
   it('keeps the shuffled order across redraws and slide changes until the next load', async () => {
     const random = vi.spyOn(Math, 'random').mockReturnValue(0);
     const { hass, callWS } = hassAnswering(() => Promise.resolve({ items }));
-    const card = await mount(hass, { random_order: true, max_items: 3 });
+    const card = await mount(hass, { random_order: true, movies_count: 3, interactive: true });
     random.mockReturnValue(0.99);
 
     expect(await slides(card, 3)).toEqual(['B', 'C', 'A']);
@@ -331,31 +347,30 @@ describe('the card shows the items in random order when asked to', () => {
 
     expect(callWS).toHaveBeenCalledTimes(2);
     expect(text(card, '.slide.entering .title')).toBe('C');
-    expect(text(card, '.counter')).toBe('3 / 3');
-    expect(await slides(card, 3)).toEqual(['A', 'B', 'C']);
+    expect(await slides(card, 3)).toEqual(['C', 'A', 'B']);
   });
 
   it('applies a toggled option or a new number of items without loading again', async () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const { hass, callWS } = hassAnswering(() => Promise.resolve({ items }));
-    const card = await mount(hass, { max_items: 3 });
+    const card = await mount(hass, { movies_count: 3, interactive: true });
     press(card, 'ArrowRight');
     await card.updateComplete;
 
-    configure(card, { max_items: 3, random_order: true });
+    configure(card, { movies_count: 3, random_order: true, interactive: true });
     await card.updateComplete;
     expect(text(card, '.slide.entering .title')).toBe('B');
     expect(await slides(card, 3)).toEqual(['B', 'C', 'A']);
 
-    configure(card, { max_items: 4, random_order: true });
+    configure(card, { movies_count: 4, random_order: true, interactive: true });
     await card.updateComplete;
     expect(text(card, '.slide.entering .title')).toBe('B');
     expect(await slides(card, 4)).toEqual(['B', 'C', 'D', 'A']);
 
-    configure(card, { max_items: 4 });
+    configure(card, { movies_count: 4, interactive: true });
     await card.updateComplete;
     expect(text(card, '.slide.entering .title')).toBe('B');
-    expect(await slides(card, 4)).toEqual(['A', 'B', 'C', 'D']);
+    expect(await slides(card, 4)).toEqual(['B', 'C', 'D', 'A']);
 
     expect(callWS).toHaveBeenCalledTimes(1);
   });

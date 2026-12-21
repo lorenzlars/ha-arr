@@ -172,7 +172,7 @@ export const cardStyles = css`
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: calc(var(--ha-arr-gap) * 0.45);
+    gap: calc(var(--ha-arr-gap) * 0.7);
     min-width: 0;
     text-align: center;
   }
@@ -307,19 +307,12 @@ export const cardStyles = css`
     left: 0.5rem;
     display: flex;
     align-items: center;
-    gap: 0.5em;
     padding: 0.1em 0.55em;
     border-radius: 999px;
     background: rgba(0, 0, 0, 0.6);
     color: #fff;
     font-size: 0.75rem;
-    white-space: nowrap;
     pointer-events: none;
-  }
-
-  .counter {
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.04em;
   }
 
   .paused-pill {
@@ -428,7 +421,6 @@ export const cardStyles = css`
     }
 
     .footer {
-      justify-content: flex-start;
       padding-inline-start: calc(var(--ha-arr-poster-column) + var(--ha-arr-gap));
     }
   }

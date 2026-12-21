@@ -1,8 +1,73 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildHass, buildItem } from './fixtures';
+import { buildEpisode, buildHass, buildItem } from './fixtures';
+import type * as Types from '../src/config/types';
 import * as Helpers from '../src/utils/helpers';
 import * as Items from '../src/utils/items';
+
+describe('the card picks the items it shows', () => {
+  const items = [
+    buildItem({ id: 'M1', name: 'M1' }),
+    buildEpisode({ id: 'S1', name: 'S1' }),
+    buildItem({ id: 'M2', name: 'M2' }),
+    buildEpisode({ id: 'S2', name: 'S2' }),
+    buildItem({ id: 'M3', name: 'M3' }),
+  ];
+  const shuffled = ['S2', 'M2', 'M3', 'S1', 'M1'].map((name) =>
+    items.find((item) => item.name === name)!,
+  );
+  const both: Items.Selection = {
+    show_movies: true,
+    movies_count: 10,
+    show_series: true,
+    series_count: 10,
+    random_order: false,
+  };
+
+  function names(list: ReadonlyArray<Types.Item>): string[] {
+    return list.map((item) => item.name);
+  }
+
+  it('mixes movies and series newest first while random order is off', () => {
+    expect(names(Items.visibleItems(items, shuffled, both))).toEqual([
+      'M1',
+      'S1',
+      'M2',
+      'S2',
+      'M3',
+    ]);
+  });
+
+  it('takes the newest of each kind up to its own number', () => {
+    const selection = { ...both, movies_count: 2, series_count: 1 };
+    expect(names(Items.visibleItems(items, shuffled, selection))).toEqual(['M1', 'S1', 'M2']);
+  });
+
+  it('leaves out a kind that is switched off', () => {
+    expect(names(Items.visibleItems(items, shuffled, { ...both, show_series: false }))).toEqual([
+      'M1',
+      'M2',
+      'M3',
+    ]);
+    expect(names(Items.visibleItems(items, shuffled, { ...both, show_movies: false }))).toEqual([
+      'S1',
+      'S2',
+    ]);
+  });
+
+  it('shows nothing when both kinds are switched off', () => {
+    const selection = { ...both, show_movies: false, show_series: false };
+    expect(Items.visibleItems(items, shuffled, selection)).toEqual([]);
+  });
+
+  it('shuffles exactly the chosen items of both kinds together', () => {
+    const selection = { ...both, movies_count: 2, series_count: 1, random_order: true };
+    expect(names(Items.visibleItems(items, shuffled, selection))).toEqual(['M2', 'S1', 'M1']);
+    expect(
+      names(Items.visibleItems(items, shuffled, { ...both, movies_count: 1, random_order: true })),
+    ).toEqual(['S2', 'S1', 'M1']);
+  });
+});
 
 describe('the websocket answer is checked item by item', () => {
   it('accepts a complete item unchanged', () => {
@@ -10,7 +75,7 @@ describe('the websocket answer is checked item by item', () => {
     expect(Items.parseItemsResponse({ items: [item] })).toEqual([item]);
   });
 
-  it('drops an item without id, name, type or a readable date and keeps its neighbours', () => {
+  it('drops an item without id, name, type, kind or a readable date and keeps its neighbours', () => {
     const items = Items.parseItemsResponse({
       items: [
         buildItem({ id: 'a' }),
@@ -18,6 +83,7 @@ describe('the websocket answer is checked item by item', () => {
         { ...buildItem({ id: 'c' }), name: '' },
         { ...buildItem({ id: 'd' }), type: null },
         { ...buildItem({ id: 'e' }), date_added: 'yesterday' },
+        { ...buildItem({ id: 'g' }), kind: 'music' },
         'not an item',
         buildItem({ id: 'f' }),
       ],

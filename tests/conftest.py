@@ -28,7 +28,22 @@ EPISODE_ID = "20" * 16
 SERIES_ID = "30" * 16
 SEASON_ID = "40" * 16
 
-LATEST_PAYLOAD: list[Any] = [
+LATEST_MOVIES: list[Any] = [
+    {
+        "Id": MOVIE_ID,
+        "Name": "Harbour Lights",
+        "Type": "Movie",
+        "ProductionYear": 2025,
+        "Genres": ["Drama", "Mystery"],
+        "RunTimeTicks": 70_200_000_000,
+        "OfficialRating": "FSK-12",
+        "Overview": "A lighthouse keeper finds a message.",
+        "DateCreated": "2026-12-20T18:30:00.1234567Z",
+        "ImageTags": {"Primary": "movie-tag"},
+    },
+]
+
+LATEST_SERIES: list[Any] = [
     {
         "Id": EPISODE_ID,
         "Name": "The Long Night",
@@ -43,18 +58,6 @@ LATEST_PAYLOAD: list[Any] = [
         "ImageTags": {"Primary": "episode-thumb"},
     },
     {
-        "Id": MOVIE_ID,
-        "Name": "Harbour Lights",
-        "Type": "Movie",
-        "ProductionYear": 2025,
-        "Genres": ["Drama", "Mystery"],
-        "RunTimeTicks": 70_200_000_000,
-        "OfficialRating": "FSK-12",
-        "Overview": "A lighthouse keeper finds a message.",
-        "DateCreated": "2026-12-20T18:30:00.1234567Z",
-        "ImageTags": {"Primary": "movie-tag"},
-    },
-    {
         "Id": SEASON_ID,
         "Name": "Season 1",
         "Type": "Season",
@@ -66,6 +69,15 @@ LATEST_PAYLOAD: list[Any] = [
         "ImageTags": {},
     },
 ]
+
+
+def mock_latest(
+    aioclient_mock: AiohttpClientMocker, *, movies: list[Any], series: list[Any]
+) -> None:
+    for item_type, payload in (("Movie", movies), ("Episode", series)):
+        aioclient_mock.get(
+            f"{JELLYFIN_URL}/Items/Latest?includeItemTypes={item_type}", json=payload
+        )
 
 
 @pytest.fixture(autouse=True)
@@ -97,7 +109,7 @@ async def loaded_entry(
     aioclient_mock: AiohttpClientMocker,
     config_entry: MockConfigEntry,
 ) -> MockConfigEntry:
-    aioclient_mock.get(f"{JELLYFIN_URL}/Items/Latest", json=LATEST_PAYLOAD)
+    mock_latest(aioclient_mock, movies=LATEST_MOVIES, series=LATEST_SERIES)
     config_entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
