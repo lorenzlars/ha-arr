@@ -1,4 +1,5 @@
 from datetime import timedelta
+import hashlib
 from pathlib import Path
 from typing import Any, Final
 
@@ -13,7 +14,6 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv, entity_registry as er
 from homeassistant.helpers.http import KEY_HASS
-from homeassistant.loader import async_get_integration
 
 from .api import ITEM_ID_PATTERN, JellyfinError, JellyfinItem, JellyfinNotFoundError
 from .const import DOMAIN
@@ -21,6 +21,7 @@ from .coordinator import HaArrCoordinator
 
 STATIC_URL: Final = "/ha_arr_static"
 CARD_FILENAME: Final = "ha-arr-card.js"
+WWW_DIR: Final = Path(__file__).parent / "www"
 IMAGE_URL: Final = "/api/ha_arr/image/{entry_id}/{item_id}"
 POSTER_URL_LIFETIME: Final = timedelta(hours=24)
 IMAGE_CACHE_CONTROL: Final = "private, max-age=86400"
@@ -28,17 +29,20 @@ IMAGE_CHUNK_SIZE: Final = 64 * 1024
 
 
 async def async_setup_card(hass: HomeAssistant) -> None:
-    integration = await async_get_integration(hass, DOMAIN)
     websocket_api.async_register_command(hass, websocket_items)
     hass.http.register_view(PosterView())
     await hass.http.async_register_static_paths(
-        [
-            StaticPathConfig(
-                STATIC_URL, str(Path(__file__).parent / "www"), cache_headers=False
-            )
-        ]
+        [StaticPathConfig(STATIC_URL, str(WWW_DIR), cache_headers=False)]
     )
-    add_extra_js_url(hass, f"{STATIC_URL}/{CARD_FILENAME}?v={integration.version}")
+    version = await hass.async_add_executor_job(card_version, WWW_DIR)
+    add_extra_js_url(hass, f"{STATIC_URL}/{CARD_FILENAME}?v={version}")
+
+
+def card_version(directory: Path) -> str:
+    digest = hashlib.sha256()
+    for path in sorted(path for path in directory.iterdir() if path.is_file()):
+        digest.update(path.read_bytes())
+    return digest.hexdigest()[:8]
 
 
 @websocket_api.websocket_command(

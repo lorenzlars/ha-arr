@@ -192,6 +192,7 @@ async def test_reauth_replaces_the_api_key_and_reloads(
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_API_KEY: NEW_API_KEY}
     )
+    await hass.async_block_till_done()
 
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "reauth_successful"

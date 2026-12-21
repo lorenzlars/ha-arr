@@ -1,4 +1,5 @@
 from http import HTTPStatus
+from pathlib import Path
 from typing import Any
 
 import aiohttp
@@ -16,6 +17,8 @@ from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
+from custom_components.ha_arr.card import WWW_DIR, card_version
+
 from .conftest import EPISODE_ID, JELLYFIN_URL, MOVIE_ID, SEASON_ID, SERIES_ID
 
 ENTITY_ID = "sensor.jellyfin_lars_recently_added"
@@ -31,12 +34,22 @@ async def _request_items(
     return response
 
 
-async def test_card_script_is_loaded_with_the_integration_version(
+async def test_card_script_is_loaded_with_the_card_version(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:
-    assert "/ha_arr_static/ha-arr-card.js?v=0.1.0" in (
+    assert f"/ha_arr_static/ha-arr-card.js?v={card_version(WWW_DIR)}" in (
         hass.data[DATA_EXTRA_MODULE_URL].urls
     )
+
+
+def test_card_version_changes_when_a_card_file_changes(tmp_path: Path) -> None:
+    (tmp_path / "ha-arr-card.js").write_text("card")
+    (tmp_path / "editor.js").write_text("editor")
+    before = card_version(tmp_path)
+
+    (tmp_path / "editor.js").write_text("changed editor")
+
+    assert card_version(tmp_path) != before
 
 
 async def test_items_are_returned_newest_first_with_signed_posters(
