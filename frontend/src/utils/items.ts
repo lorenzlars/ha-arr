@@ -24,6 +24,7 @@ export const SELECTION_KEYS = [
   'show_series',
   'series_count',
   'random_order',
+  'hide_watched',
 ] as const;
 
 export type Selection = Pick<Types.Config, (typeof SELECTION_KEYS)[number]>;
@@ -42,9 +43,10 @@ export function visibleItems(
   shuffled: ReadonlyArray<Types.Item>,
   selection: Selection,
 ): ReadonlyArray<Types.Item> {
+  const candidates = selection.hide_watched ? items.filter((item) => !item.played) : items;
   const chosen = new Set([
-    ...newestOf(items, 'movie', selection.show_movies, selection.movies_count),
-    ...newestOf(items, 'series', selection.show_series, selection.series_count),
+    ...newestOf(candidates, 'movie', selection.show_movies, selection.movies_count),
+    ...newestOf(candidates, 'series', selection.show_series, selection.series_count),
   ]);
   return (selection.random_order ? shuffled : items).filter((item) => chosen.has(item));
 }
@@ -128,6 +130,7 @@ export function toItem(value: unknown): Types.Item | undefined {
     overview: Config.toValidString(value.overview) ?? null,
     date_added: dateAdded,
     poster_url: Config.toValidString(value.poster_url) ?? null,
+    played: Config.toValidBoolean(value.played) ?? false,
   };
 }
 

@@ -15,6 +15,7 @@ export const DEFAULT_CONFIG: Types.Config = {
   backdrop: false,
   accent_color: 'primary',
   random_order: false,
+  hide_watched: false,
   interactive: false,
 };
 
@@ -28,6 +29,7 @@ export const OPTIONAL_KEYS = [
   'backdrop',
   'accent_color',
   'random_order',
+  'hide_watched',
   'interactive',
 ] as const;
 
@@ -139,6 +141,12 @@ export function mergeConfig(raw: Record<string, unknown>): Types.Config {
       'random_order',
       toValidBoolean(raw.random_order),
       DEFAULT_CONFIG.random_order,
+    ),
+    hide_watched: checked(
+      raw,
+      'hide_watched',
+      toValidBoolean(raw.hide_watched),
+      DEFAULT_CONFIG.hide_watched,
     ),
     interactive: checked(
       raw,

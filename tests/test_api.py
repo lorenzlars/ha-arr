@@ -30,6 +30,9 @@ from .conftest import (
     mock_latest,
 )
 
+OTHER_USER_ID = "b2" * 16
+DISABLED_USER_ID = "c3" * 16
+
 
 async def _client(hass: HomeAssistant) -> JellyfinClient:
     return await async_create_client(
@@ -42,7 +45,7 @@ async def test_latest_items_are_parsed_newest_first(
 ) -> None:
     mock_latest(aioclient_mock, movies=LATEST_MOVIES, series=LATEST_SERIES)
 
-    items = await (await _client(hass)).async_get_latest(USER_ID, 30)
+    items = await (await _client(hass)).async_get_latest(USER_ID, 30, 100)
 
     assert [item.id for item in items] == [MOVIE_ID, EPISODE_ID, SEASON_ID]
     movie, episode, season = items
@@ -85,7 +88,7 @@ async def test_a_grouped_series_is_dated_by_its_newest_episode(
     }
     mock_latest(aioclient_mock, movies=LATEST_MOVIES, series=[grouped])
 
-    items = await (await _client(hass)).async_get_latest(USER_ID, 30)
+    items = await (await _client(hass)).async_get_latest(USER_ID, 30, 100)
 
     assert [item.id for item in items] == [SERIES_ID, MOVIE_ID]
     series = items[0]
@@ -94,21 +97,112 @@ async def test_a_grouped_series_is_dated_by_its_newest_episode(
     assert series.poster_item_id == SERIES_ID
 
 
+async def test_unwatched_items_beyond_the_latest_follow_them_once(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    watched = {**LATEST_MOVIES[0], "UserData": {"Played": True}}
+    unwatched = {
+        "Id": "ab" * 16,
+        "Name": "Quiet Harbour",
+        "Type": "Movie",
+        "DateCreated": "2026-12-21T09:00:00Z",
+        "UserData": {"Played": False},
+    }
+    mock_latest(
+        aioclient_mock,
+        movies=[watched],
+        series=LATEST_SERIES,
+        unwatched_movies=[unwatched],
+        unwatched_series=LATEST_SERIES,
+    )
+
+    items = await (await _client(hass)).async_get_latest(USER_ID, 30, 100)
+
+    assert [item.id for item in items] == [MOVIE_ID, EPISODE_ID, SEASON_ID, "ab" * 16]
+    assert [item.played for item in items] == [True, False, False, False]
+
+
+async def test_an_item_counts_as_played_when_any_enabled_user_watched_it(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    mock_latest(
+        aioclient_mock,
+        movies=LATEST_MOVIES,
+        series=LATEST_SERIES,
+        users=[
+            {"Id": USER_ID, "Name": "Lars"},
+            {"Id": OTHER_USER_ID, "Name": "Kim"},
+            {"Id": DISABLED_USER_ID, "Name": "Old", "Policy": {"IsDisabled": True}},
+        ],
+    )
+    aioclient_mock.get(
+        f"{JELLYFIN_URL}/Items?userId={OTHER_USER_ID}",
+        json={
+            "Items": [
+                {"Id": MOVIE_ID, "UserData": {"Played": True}},
+                {"Id": EPISODE_ID, "UserData": {"Played": False}},
+            ]
+        },
+    )
+
+    items = await (await _client(hass)).async_get_latest(USER_ID, 30, 100)
+
+    assert [item.id for item in items] == [MOVIE_ID, EPISODE_ID, SEASON_ID]
+    assert [item.played for item in items] == [True, False, False]
+    urls = [url for _, url, _, _ in aioclient_mock.mock_calls if url.path == "/Items"]
+    assert [url.query["userId"] for url in urls] == [OTHER_USER_ID]
+    assert urls[0].query["ids"] == f"{MOVIE_ID},{EPISODE_ID},{SEASON_ID}"
+    assert urls[0].query["enableUserData"] == "true"
+
+
+async def test_other_users_are_asked_about_at_most_100_items_per_request(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    movies = [
+        {
+            "Id": f"{index:032x}",
+            "Name": f"Movie {index}",
+            "Type": "Movie",
+            "DateCreated": "2026-12-20T10:00:00Z",
+        }
+        for index in range(1, 121)
+    ]
+    mock_latest(
+        aioclient_mock,
+        movies=movies,
+        series=[],
+        users=[{"Id": USER_ID, "Name": "Lars"}, {"Id": OTHER_USER_ID, "Name": "Kim"}],
+    )
+    aioclient_mock.get(f"{JELLYFIN_URL}/Items", json={"Items": []})
+
+    await (await _client(hass)).async_get_latest(USER_ID, 30, 100)
+
+    urls = [url for _, url, _, _ in aioclient_mock.mock_calls if url.path == "/Items"]
+    assert [len(url.query["ids"].split(",")) for url in urls] == [100, 20]
+
+
 async def test_latest_requests_movies_and_series_apart_with_user_fields_and_auth(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
     aioclient_mock.get(f"{JELLYFIN_URL}/Items/Latest", json=[])
 
-    await (await _client(hass)).async_get_latest(USER_ID, 30)
+    await (await _client(hass)).async_get_latest(USER_ID, 30, 100)
 
     urls = [url for _, url, _, _ in aioclient_mock.mock_calls]
-    assert [url.query["includeItemTypes"] for url in urls] == ["Movie", "Episode"]
+    assert [url.query["includeItemTypes"] for url in urls] == [
+        "Movie",
+        "Movie",
+        "Episode",
+        "Episode",
+    ]
+    assert [url.query.get("isPlayed") for url in urls] == [None, "false", None, "false"]
+    assert [url.query["limit"] for url in urls] == ["30", "100", "30", "100"]
     assert all("groupItems" not in url.query for url in urls)
+    assert all(url.query["enableUserData"] == "true" for url in urls)
     _, url, _, headers = aioclient_mock.mock_calls[0]
     manifest = Path(__file__).parent.parent / "custom_components/ha_arr/manifest.json"
     version = json.loads(manifest.read_text())["version"]
     assert url.query["userId"] == USER_ID
-    assert url.query["limit"] == "30"
     assert url.query["fields"] == (
         "Overview,Genres,DateCreated,DateLastMediaAdded,ProductionYear,"
         "OfficialRating,RunTimeTicks"
@@ -156,7 +250,7 @@ async def test_malformed_items_are_dropped_without_losing_the_rest(
         series=LATEST_SERIES,
     )
 
-    items = await (await _client(hass)).async_get_latest(USER_ID, 30)
+    items = await (await _client(hass)).async_get_latest(USER_ID, 30, 100)
 
     assert [item.id for item in items] == [MOVIE_ID, "ef" * 16, EPISODE_ID, SEASON_ID]
     odd = items[1]
@@ -174,7 +268,22 @@ async def test_latest_rejects_an_answer_that_is_not_a_list(
     aioclient_mock.get(f"{JELLYFIN_URL}/Items/Latest", json={"Items": []})
 
     with pytest.raises(JellyfinError, match="without a list"):
-        await (await _client(hass)).async_get_latest(USER_ID, 30)
+        await (await _client(hass)).async_get_latest(USER_ID, 30, 100)
+
+
+async def test_latest_rejects_a_played_answer_without_items(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    mock_latest(
+        aioclient_mock,
+        movies=LATEST_MOVIES,
+        series=[],
+        users=[{"Id": USER_ID, "Name": "Lars"}, {"Id": OTHER_USER_ID, "Name": "Kim"}],
+    )
+    aioclient_mock.get(f"{JELLYFIN_URL}/Items", json=[])
+
+    with pytest.raises(JellyfinError, match="/Items without a list"):
+        await (await _client(hass)).async_get_latest(USER_ID, 30, 100)
 
 
 async def test_rejected_key_raises_auth_error(

@@ -86,6 +86,7 @@ async def test_items_are_returned_newest_first_with_signed_posters(
         "official_rating": "FSK-12",
         "overview": "A lighthouse keeper finds a message.",
         "date_added": "2026-12-20T18:30:00.123456+00:00",
+        "played": False,
     }
     assert episode["name"] == "The Long Night"
     assert episode["kind"] == "series"

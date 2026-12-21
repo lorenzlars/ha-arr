@@ -72,12 +72,24 @@ LATEST_SERIES: list[Any] = [
 
 
 def mock_latest(
-    aioclient_mock: AiohttpClientMocker, *, movies: list[Any], series: list[Any]
+    aioclient_mock: AiohttpClientMocker,
+    *,
+    movies: list[Any],
+    series: list[Any],
+    unwatched_movies: list[Any] | None = None,
+    unwatched_series: list[Any] | None = None,
+    users: list[Any] | None = None,
 ) -> None:
-    for item_type, payload in (("Movie", movies), ("Episode", series)):
-        aioclient_mock.get(
-            f"{JELLYFIN_URL}/Items/Latest?includeItemTypes={item_type}", json=payload
-        )
+    aioclient_mock.get(
+        f"{JELLYFIN_URL}/Users", json=users or [{"Id": USER_ID, "Name": "Lars"}]
+    )
+    for item_type, payload, unwatched in (
+        ("Movie", movies, unwatched_movies),
+        ("Episode", series, unwatched_series),
+    ):
+        latest_url = f"{JELLYFIN_URL}/Items/Latest?includeItemTypes={item_type}"
+        aioclient_mock.get(f"{latest_url}&isPlayed=false", json=unwatched or [])
+        aioclient_mock.get(latest_url, json=payload)
 
 
 @pytest.fixture(autouse=True)

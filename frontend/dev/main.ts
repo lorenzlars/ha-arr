@@ -83,7 +83,7 @@ function poster(label: string, hue: number): string {
 }
 
 const MOVIES: Types.Item[] = [
-  buildItem({ poster_url: poster('Arrival', 205) }),
+  buildItem({ poster_url: poster('Arrival', 205), played: true }),
   buildItem({
     id: 'movie-2',
     name: 'The Cartographer of Forgotten Coastlines and Other Unlikely Journeys',
@@ -112,6 +112,7 @@ const EPISODES: Types.Item[] = [
   buildEpisode({
     overview: 'Snow cuts the station off from the mainland while the generator starts to fail.',
     poster_url: poster('Northern Lights', 275),
+    played: true,
   }),
   buildEpisode({
     id: 'episode-2',
@@ -192,6 +193,10 @@ const VARIANTS: Variant[] = [
   { title: 'Movies and series mixed', config: { entity: 'sensor.demo_mixed' } },
   { title: 'Movies only', config: { entity: 'sensor.demo_mixed', show_series: false } },
   { title: 'Series only', config: { entity: 'sensor.demo_mixed', show_movies: false } },
+  {
+    title: 'Hide watched (Arrival and The Long Night are watched)',
+    config: { entity: 'sensor.demo_mixed', hide_watched: true },
+  },
   {
     title: 'Both kinds off',
     config: { entity: 'sensor.demo_mixed', show_movies: false, show_series: false },

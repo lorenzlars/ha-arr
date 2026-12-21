@@ -22,6 +22,7 @@ describe('the visual editor offers every option', () => {
       'show_overview',
       'backdrop',
       'random_order',
+      'hide_watched',
       'interactive',
       'accent_color',
       'language',
@@ -60,6 +61,7 @@ describe('the visual editor writes only what differs from the defaults', () => {
       backdrop: false,
       accent_color: 'primary',
       random_order: false,
+      hide_watched: false,
       interactive: false,
     });
   });

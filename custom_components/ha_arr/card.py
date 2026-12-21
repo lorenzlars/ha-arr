@@ -147,6 +147,7 @@ def _serialize_item(
         "official_rating": item.official_rating,
         "overview": item.overview,
         "date_added": item.date_added.isoformat(),
+        "played": item.played,
         "poster_url": (
             async_sign_path(
                 hass,

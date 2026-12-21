@@ -6,7 +6,14 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import JellyfinAuthError, JellyfinClient, JellyfinError, JellyfinItem
-from .const import CONF_USER_ID, DOMAIN, LATEST_LIMIT, LOGGER, UPDATE_INTERVAL
+from .const import (
+    CONF_USER_ID,
+    DOMAIN,
+    LATEST_LIMIT,
+    LOGGER,
+    UNWATCHED_LIMIT,
+    UPDATE_INTERVAL,
+)
 
 type HaArrConfigEntry = ConfigEntry[HaArrCoordinator]
 
@@ -33,7 +40,7 @@ class HaArrCoordinator(DataUpdateCoordinator[list[JellyfinItem]]):
     async def _async_update_data(self) -> list[JellyfinItem]:
         try:
             return await self.client.async_get_latest(
-                self.config_entry.data[CONF_USER_ID], LATEST_LIMIT
+                self.config_entry.data[CONF_USER_ID], LATEST_LIMIT, UNWATCHED_LIMIT
             )
         except JellyfinAuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err

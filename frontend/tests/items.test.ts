@@ -22,6 +22,7 @@ describe('the card picks the items it shows', () => {
     show_series: true,
     series_count: 10,
     random_order: false,
+    hide_watched: false,
   };
 
   function names(list: ReadonlyArray<Types.Item>): string[] {
@@ -58,6 +59,18 @@ describe('the card picks the items it shows', () => {
   it('shows nothing when both kinds are switched off', () => {
     const selection = { ...both, show_movies: false, show_series: false };
     expect(Items.visibleItems(items, shuffled, selection)).toEqual([]);
+  });
+
+  it('leaves out watched items before counting each kind, and only when asked to', () => {
+    const watched = items.map((item) =>
+      item.name === 'M1' || item.name === 'S1' ? { ...item, played: true } : item,
+    );
+    const selection = { ...both, movies_count: 1, series_count: 1 };
+
+    expect(names(Items.visibleItems(watched, watched, selection))).toEqual(['M1', 'S1']);
+    expect(
+      names(Items.visibleItems(watched, watched, { ...selection, hide_watched: true })),
+    ).toEqual(['M2', 'S2']);
   });
 
   it('shuffles exactly the chosen items of both kinds together', () => {
@@ -103,6 +116,7 @@ describe('the websocket answer is checked item by item', () => {
           genres: ['Drama', 3, '  '],
           overview: '',
           poster_url: 7,
+          played: 'yes',
         },
       ],
     });
@@ -114,6 +128,7 @@ describe('the websocket answer is checked item by item', () => {
       genres: ['Drama'],
       overview: null,
       poster_url: null,
+      played: false,
     });
   });
 

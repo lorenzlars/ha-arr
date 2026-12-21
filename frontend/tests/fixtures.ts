@@ -16,6 +16,7 @@ export function buildItem(overrides: Partial<Types.Item> = {}): Types.Item {
     overview: 'A linguist works with the military to communicate with alien lifeforms.',
     date_added: '2026-12-21T08:30:00Z',
     poster_url: '/api/ha_arr/poster/movie-1?authSig=abc',
+    played: false,
     ...overrides,
   };
 }

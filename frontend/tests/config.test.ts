@@ -17,6 +17,7 @@ describe('the card configuration falls back to defaults for unusable values', ()
       backdrop: false,
       accent_color: 'primary',
       random_order: false,
+      hide_watched: false,
       interactive: false,
     });
   });
@@ -32,6 +33,7 @@ describe('the card configuration falls back to defaults for unusable values', ()
       backdrop: true,
       accent_color: ' red ',
       random_order: true,
+      hide_watched: true,
       interactive: true,
       language: 'de',
     });
@@ -46,6 +48,7 @@ describe('the card configuration falls back to defaults for unusable values', ()
       backdrop: true,
       accent_color: 'red',
       random_order: true,
+      hide_watched: true,
       interactive: true,
       language: 'de',
     });

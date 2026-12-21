@@ -10,6 +10,7 @@ export interface Config {
   backdrop: boolean;
   accent_color: string;
   random_order: boolean;
+  hide_watched: boolean;
   interactive: boolean;
   language?: string;
 }
@@ -31,6 +32,7 @@ export interface Item {
   overview: string | null;
   date_added: string;
   poster_url: string | null;
+  played: boolean;
 }
 
 export type MetaKind = 'episode' | 'year' | 'genres' | 'runtime' | 'rating';
@@ -124,6 +126,8 @@ export interface EditorTranslations {
   backdropLabel: string;
   entityHelper: string;
   entityLabel: string;
+  hideWatchedHelper: string;
+  hideWatchedLabel: string;
   interactiveHelper: string;
   interactiveLabel: string;
   languageHelper: string;

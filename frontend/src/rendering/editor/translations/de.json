@@ -5,6 +5,8 @@
   "backdropLabel": "Unscharfes Poster als Hintergrund",
   "entityHelper": "Der Sensor, den HA Arr für deinen Jellyfin-Server anlegt.",
   "entityLabel": "HA-Arr-Sensor",
+  "hideWatchedHelper": "Lässt Filme weg, die irgendein Jellyfin-Benutzer gesehen hat, und Staffeln oder Serien, deren Folgen einer von ihnen alle gesehen hat; die Anzahlen oben zählen dann nur, was noch niemand gesehen hat.",
+  "hideWatchedLabel": "Gesehene ausblenden",
   "interactiveHelper": "Antippen hält die Karte an, Wischen oder Tippen an den Rändern wechselt die Folie, Pfeiltasten und Leertaste ebenso. Aus, zeigt die Karte ihre Folien nur an.",
   "interactiveLabel": "Bedienung erlauben",
   "languageHelper": "Leer lassen, um der Sprache von Home Assistant zu folgen.",

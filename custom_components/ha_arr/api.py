@@ -1,6 +1,6 @@
 from collections.abc import AsyncIterator, Mapping
 from contextlib import asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from http import HTTPStatus
 import logging
@@ -22,6 +22,7 @@ ITEM_ID_PATTERN = re.compile(r"[0-9a-f]{32}")
 POSTER_MAX_WIDTH = 720
 REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=10)
 TICKS_PER_MINUTE = 600_000_000
+PLAYED_IDS_PER_REQUEST = 100
 LATEST_FIELDS = (
     "Overview,Genres,DateCreated,DateLastMediaAdded,ProductionYear,OfficialRating,"
     "RunTimeTicks"
@@ -54,6 +55,7 @@ class JellyfinServer:
 class JellyfinUser:
     id: str
     name: str
+    disabled: bool
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -72,6 +74,7 @@ class JellyfinItem:
     overview: str | None
     date_added: datetime
     poster_item_id: str | None
+    played: bool
 
 
 class JellyfinClient:
@@ -108,36 +111,105 @@ class JellyfinClient:
         if not isinstance(payload, list):
             raise JellyfinError("Jellyfin answered /Users without a list")
         return [
-            JellyfinUser(id=raw["Id"], name=raw["Name"])
+            JellyfinUser(
+                id=raw["Id"],
+                name=raw["Name"],
+                disabled=isinstance(raw.get("Policy"), dict)
+                and raw["Policy"].get("IsDisabled") is True,
+            )
             for raw in payload
             if isinstance(raw, dict)
             and isinstance(raw.get("Id"), str)
             and isinstance(raw.get("Name"), str)
         ]
 
-    async def async_get_latest(self, user_id: str, limit: int) -> list[JellyfinItem]:
-        items: list[JellyfinItem] = []
+    async def async_get_latest(
+        self, user_id: str, limit: int, unwatched_limit: int
+    ) -> list[JellyfinItem]:
+        latest: list[JellyfinItem] = []
+        unwatched: list[JellyfinItem] = []
         for kind, item_type in LATEST_ITEM_TYPES.items():
-            payload = await self._get_json(
-                "/Items/Latest",
-                {
-                    "userId": user_id,
-                    "includeItemTypes": item_type,
-                    "limit": str(limit),
-                    "fields": LATEST_FIELDS,
-                    "enableImageTypes": "Primary",
-                    "imageTypeLimit": "1",
-                },
+            latest.extend(await self._get_latest(user_id, kind, item_type, limit))
+            unwatched.extend(
+                await self._get_latest(
+                    user_id, kind, item_type, unwatched_limit, unwatched_only=True
+                )
             )
-            if not isinstance(payload, list):
-                raise JellyfinError("Jellyfin answered /Items/Latest without a list")
-            parsed = [
-                item for raw in payload if (item := _parse_item(raw, kind)) is not None
-            ]
-            if dropped := len(payload) - len(parsed):
-                _LOGGER.debug("Dropped %s malformed items from /Items/Latest", dropped)
-            items.extend(parsed)
-        return sorted(items, key=lambda item: item.date_added, reverse=True)
+        known = {item.id for item in latest}
+        older_unwatched = [item for item in unwatched if item.id not in known]
+        items = _newest_first(latest) + _newest_first(older_unwatched)
+        played_by_others = await self._played_by_other_users(
+            user_id, [item.id for item in items]
+        )
+        return [
+            replace(item, played=True) if item.id in played_by_others else item
+            for item in items
+        ]
+
+    async def _played_by_other_users(
+        self, user_id: str, item_ids: list[str]
+    ) -> set[str]:
+        if not item_ids:
+            return set()
+        played: set[str] = set()
+        for user in await self.async_get_users():
+            if user.disabled or user.id == user_id:
+                continue
+            for start in range(0, len(item_ids), PLAYED_IDS_PER_REQUEST):
+                payload = await self._get_json(
+                    "/Items",
+                    {
+                        "userId": user.id,
+                        "ids": ",".join(
+                            item_ids[start : start + PLAYED_IDS_PER_REQUEST]
+                        ),
+                        "enableUserData": "true",
+                    },
+                )
+                if not (
+                    isinstance(payload, dict)
+                    and isinstance(raw_items := payload.get("Items"), list)
+                ):
+                    raise JellyfinError("Jellyfin answered /Items without a list")
+                played.update(
+                    raw["Id"]
+                    for raw in raw_items
+                    if isinstance(raw, dict)
+                    and isinstance(raw.get("Id"), str)
+                    and _is_played(raw)
+                )
+        return played
+
+    async def _get_latest(
+        self,
+        user_id: str,
+        kind: ItemKind,
+        item_type: str,
+        limit: int,
+        *,
+        unwatched_only: bool = False,
+    ) -> list[JellyfinItem]:
+        payload = await self._get_json(
+            "/Items/Latest",
+            {
+                "userId": user_id,
+                "includeItemTypes": item_type,
+                "limit": str(limit),
+                "fields": LATEST_FIELDS,
+                "enableUserData": "true",
+                "enableImageTypes": "Primary",
+                "imageTypeLimit": "1",
+                **({"isPlayed": "false"} if unwatched_only else {}),
+            },
+        )
+        if not isinstance(payload, list):
+            raise JellyfinError("Jellyfin answered /Items/Latest without a list")
+        parsed = [
+            item for raw in payload if (item := _parse_item(raw, kind)) is not None
+        ]
+        if dropped := len(payload) - len(parsed):
+            _LOGGER.debug("Dropped %s malformed items from /Items/Latest", dropped)
+        return parsed
 
     @asynccontextmanager
     async def async_open_image(
@@ -253,7 +325,17 @@ def _parse_item(raw: object, kind: ItemKind) -> JellyfinItem | None:
         poster_item_id=(
             item_id if has_own_poster else series_id if has_series_poster else None
         ),
+        played=_is_played(raw),
     )
+
+
+def _is_played(raw: dict[str, object]) -> bool:
+    user_data = raw.get("UserData")
+    return isinstance(user_data, dict) and user_data.get("Played") is True
+
+
+def _newest_first(items: list[JellyfinItem]) -> list[JellyfinItem]:
+    return sorted(items, key=lambda item: item.date_added, reverse=True)
 
 
 def _parse_datetime(value: object) -> datetime | None:
