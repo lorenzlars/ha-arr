@@ -15,7 +15,7 @@ const PARENT_AFTER_SIBLING = [
 
 export default [
   {
-    files: ['src/**/*.ts', 'tests/**/*.ts'],
+    files: ['src/**/*.ts', 'tests/**/*.ts', 'dev/**/*.ts'],
     languageOptions: {
       parser: tsParser,
       parserOptions: {

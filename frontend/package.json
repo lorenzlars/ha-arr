@@ -5,8 +5,9 @@
   "description": "Home Assistant card for HA Arr: a poster carousel of what was recently added to Jellyfin",
   "scripts": {
     "dev": "rollup -c --watch",
+    "demo": "vite serve dev",
     "build": "cross-env NODE_ENV=prod rollup -c",
-    "lint": "eslint 'src/**/*.ts' 'tests/**/*.ts' --fix --format stylish",
+    "lint": "eslint 'src/**/*.ts' 'tests/**/*.ts' 'dev/**/*.ts' --fix --format stylish",
     "format": "prettier --write .",
     "check:format": "prettier --check .",
     "typecheck": "tsc --noEmit",
@@ -30,6 +31,7 @@
   },
   "homepage": "https://github.com/lorenzlars/ha-arr",
   "devDependencies": {
+    "@mdi/js": "^7.4.47",
     "@rollup/plugin-json": "^6.1.0",
     "@rollup/plugin-node-resolve": "^16.0.3",
     "@rollup/plugin-replace": "^6.0.3",
@@ -49,6 +51,7 @@
     "rollup": "^4.68.9",
     "rollup-plugin-esbuild": "^6.2.1",
     "typescript": "^6.0.3",
+    "vite": "^8.4.5",
     "vitest": "^5.1.2"
   },
   "dependencies": {
