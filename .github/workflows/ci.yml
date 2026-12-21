@@ -5,7 +5,6 @@ on:
     branches: [main]
   push:
     branches: [main]
-  workflow_call:
 
 permissions:
   contents: read
@@ -101,3 +100,40 @@ jobs:
 
       - name: Test
         run: pytest
+
+  release:
+    name: Release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [versions, frontend, python]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+        working-directory: frontend
+
+      - name: Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          npx --yes
+          -p semantic-release@25.0.9
+          -p @semantic-release/commit-analyzer@13.0.1
+          -p @semantic-release/release-notes-generator@14.1.1
+          -p @semantic-release/exec@7.1.0
+          -p @semantic-release/github@12.0.11
+          -p conventional-changelog-conventionalcommits@10.4.3
+          semantic-release

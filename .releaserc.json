@@ -1,0 +1,35 @@
+{
+  "branches": ["main"],
+  "plugins": [
+    [
+      "@semantic-release/commit-analyzer",
+      {
+        "preset": "conventionalcommits",
+        "releaseRules": [
+          { "breaking": true, "release": "major" },
+          { "type": "feat", "release": "minor" },
+          { "release": "patch" }
+        ]
+      }
+    ],
+    [
+      "@semantic-release/release-notes-generator",
+      { "preset": "conventionalcommits" }
+    ],
+    [
+      "@semantic-release/exec",
+      {
+        "prepareCmd": "jq --arg version '${nextRelease.version}' '.version = $version' custom_components/ha_arr/manifest.json > manifest.json.tmp && mv manifest.json.tmp custom_components/ha_arr/manifest.json && cd frontend && npm version --no-git-tag-version '${nextRelease.version}' && npm run build && cd ../custom_components/ha_arr && python3 -m zipfile -c ../../ha_arr.zip ."
+      }
+    ],
+    [
+      "@semantic-release/github",
+      {
+        "assets": [{ "path": "ha_arr.zip" }],
+        "successCommentCondition": false,
+        "failCommentCondition": false,
+        "releasedLabels": false
+      }
+    ]
+  ]
+}

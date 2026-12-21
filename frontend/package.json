@@ -1,6 +1,6 @@
 {
   "name": "ha-arr-card",
-  "version": "0.1.0",
+  "version": "0.0.0",
   "private": true,
   "description": "Home Assistant card for HA Arr: a poster carousel of what was recently added to Jellyfin",
   "scripts": {
