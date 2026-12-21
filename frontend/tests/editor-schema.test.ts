@@ -18,6 +18,7 @@ describe('the visual editor offers every option', () => {
       'slide_duration',
       'show_overview',
       'backdrop',
+      'accent_color',
       'language',
     ]);
   });
@@ -49,6 +50,7 @@ describe('the visual editor writes only what differs from the defaults', () => {
       slide_duration: 12,
       show_overview: true,
       backdrop: false,
+      accent_color: 'primary',
     });
   });
 

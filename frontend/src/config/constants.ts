@@ -49,6 +49,37 @@ export const UI = {
   EPISODE_TYPE: 'Episode',
 };
 
+export const THEME_COLORS: ReadonlyArray<string> = [
+  'primary',
+  'accent',
+  'red',
+  'pink',
+  'purple',
+  'deep-purple',
+  'indigo',
+  'blue',
+  'light-blue',
+  'cyan',
+  'teal',
+  'green',
+  'light-green',
+  'lime',
+  'yellow',
+  'amber',
+  'orange',
+  'deep-orange',
+  'brown',
+  'light-grey',
+  'grey',
+  'dark-grey',
+  'blue-grey',
+  'black',
+  'white',
+  'primary-text',
+  'secondary-text',
+  'disabled',
+];
+
 export const GRID: {
   columns: number;
   rows: number;

@@ -7,18 +7,22 @@ import * as Format from '../src/utils/format';
 const en = Localize.getTranslations('en');
 const de = Localize.getTranslations('de');
 
+function texts(parts: ReturnType<typeof Format.metaParts>): string[] {
+  return parts.map((part) => part.text);
+}
+
 describe('the meta line lists what is known about an item', () => {
   it('lists year, genres, runtime and rating for a movie in English', () => {
     expect(Format.metaParts(buildItem(), en)).toEqual([
-      '2016',
-      'Drama, Science Fiction',
-      '116 min',
-      'FSK-12',
+      { kind: 'year', text: '2016' },
+      { kind: 'genres', text: 'Drama, Science Fiction' },
+      { kind: 'runtime', text: '116 min' },
+      { kind: 'rating', text: 'FSK-12' },
     ]);
   });
 
   it('writes the runtime the German way', () => {
-    expect(Format.metaParts(buildItem(), de)).toEqual([
+    expect(texts(Format.metaParts(buildItem(), de))).toEqual([
       '2016',
       'Drama, Science Fiction',
       '116 Min.',
@@ -33,13 +37,18 @@ describe('the meta line lists what is known about an item', () => {
       runtime_minutes: null,
       official_rating: null,
     });
-    expect(Format.metaParts(item, en)).toEqual(['A, B, C']);
+    expect(Format.metaParts(item, en)).toEqual([{ kind: 'genres', text: 'A, B, C' }]);
   });
 
   it('puts the episode code and episode name first and uses the series as title', () => {
     const episode = buildEpisode();
     expect(Format.displayTitle(episode)).toBe('Northern Lights');
-    expect(Format.metaParts(episode, en)).toEqual(['S01E02', 'The Long Night', '2026', '52 min']);
+    expect(texts(Format.metaParts(episode, en))).toEqual([
+      'S01E02',
+      'The Long Night',
+      '2026',
+      '52 min',
+    ]);
   });
 
   it('writes only the episode number when the season is unknown', () => {
@@ -51,7 +60,7 @@ describe('the meta line lists what is known about an item', () => {
   it('treats an episode without series like any other item', () => {
     const episode = buildEpisode({ series_name: null });
     expect(Format.displayTitle(episode)).toBe('The Long Night');
-    expect(Format.metaParts(episode, en)).toEqual(['2026', '52 min']);
+    expect(texts(Format.metaParts(episode, en))).toEqual(['2026', '52 min']);
   });
 });
 

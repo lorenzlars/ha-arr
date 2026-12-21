@@ -1,5 +1,5 @@
 {
-  "added": "Hinzugefügt",
+  "added": "In Jellyfin hinzugefügt",
   "carousel": "Neu in Jellyfin",
   "empty": "In Jellyfin wurde noch nichts hinzugefügt.",
   "entityMissing": "Den Sensor {entity} gibt es nicht. Prüfe unter Einstellungen, Geräte & Dienste, ob HA Arr eingerichtet ist, und wähle den Sensor im Karteneditor neu aus.",

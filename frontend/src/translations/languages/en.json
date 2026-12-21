@@ -1,5 +1,5 @@
 {
-  "added": "Added",
+  "added": "Added to Jellyfin",
   "carousel": "Recently added to Jellyfin",
   "empty": "Nothing has been added to Jellyfin yet.",
   "entityMissing": "The sensor {entity} does not exist. Check under Settings, Devices & services that HA Arr is set up, then pick its sensor again in the card editor.",

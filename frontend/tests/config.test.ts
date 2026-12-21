@@ -12,6 +12,7 @@ describe('the card configuration falls back to defaults for unusable values', ()
       slide_duration: 12,
       show_overview: true,
       backdrop: false,
+      accent_color: 'primary',
     });
   });
 
@@ -22,6 +23,7 @@ describe('the card configuration falls back to defaults for unusable values', ()
       slide_duration: 4.5,
       show_overview: false,
       backdrop: true,
+      accent_color: ' red ',
       language: 'de',
     });
 
@@ -31,6 +33,7 @@ describe('the card configuration falls back to defaults for unusable values', ()
       slide_duration: 4.5,
       show_overview: false,
       backdrop: true,
+      accent_color: 'red',
       language: 'de',
     });
   });

@@ -9,6 +9,7 @@ export interface SelectorSchema {
     | { entity: { filter: { integration: string; domain: string } } }
     | { number: { min: number; max: number; mode: 'box'; unit_of_measurement?: string } }
     | { boolean: Record<string, never> }
+    | { ui_color: { default_color: string } }
     | { language: { languages: string[]; native_name: boolean } };
 }
 
@@ -64,6 +65,10 @@ export const SCHEMA: ReadonlyArray<FormSchema> = [
       { name: 'show_overview', selector: { boolean: {} } },
       { name: 'backdrop', selector: { boolean: {} } },
     ],
+  },
+  {
+    name: 'accent_color',
+    selector: { ui_color: { default_color: Config.DEFAULT_CONFIG.accent_color } },
   },
   {
     name: 'language',

@@ -7,6 +7,9 @@ export function customProperties(config: Types.Config): Record<string, string> {
   return {
     '--ha-arr-slide-duration': `${config.slide_duration}s`,
     '--ha-arr-crossfade': `${Constants.TIMING.CROSSFADE_MS}ms`,
+    '--ha-arr-accent': Constants.THEME_COLORS.includes(config.accent_color)
+      ? `var(--${config.accent_color}-color)`
+      : config.accent_color,
   };
 }
 
@@ -18,7 +21,7 @@ export const cardStyles = css`
     --ha-arr-border: var(--divider-color, rgba(0, 0, 0, 0.12));
     --ha-arr-raised: color-mix(in srgb, var(--primary-text-color, #212121) 6%, transparent);
     --ha-arr-track: color-mix(in srgb, var(--primary-text-color, #212121) 16%, transparent);
-    --ha-arr-accent: var(--accent-color, var(--primary-color, #03a9f4));
+    --ha-arr-accent: var(--primary-color, #03a9f4);
     --ha-arr-radius: var(--ha-card-border-radius, 12px);
     --ha-arr-poster-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.25);
     display: block;
@@ -90,7 +93,7 @@ export const cardStyles = css`
     min-height: 0;
     overflow: hidden;
     isolation: isolate;
-    padding: calc(var(--ha-arr-gap) + 1.25em) var(--ha-arr-gap) var(--ha-arr-gap);
+    padding: var(--ha-arr-gap);
     box-sizing: border-box;
   }
 
@@ -128,35 +131,45 @@ export const cardStyles = css`
     min-height: 0;
   }
 
-  .poster {
+  .poster-frame {
+    position: relative;
     height: 100%;
-    width: auto;
     max-width: 100%;
     min-height: 0;
-    object-fit: contain;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
     border-radius: var(--ha-arr-radius);
     box-shadow: var(--ha-arr-poster-shadow);
   }
 
+  .poster {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
   .placeholder {
-    aspect-ratio: 2 / 3;
     box-sizing: border-box;
     display: grid;
     place-items: center;
     padding: 1em;
     background: var(--ha-arr-raised);
     border: 1px solid var(--ha-arr-border);
+    border-radius: inherit;
     font-weight: 600;
     text-align: center;
-    box-shadow: none;
   }
 
   .info {
+    --ha-arr-text-size: clamp(0.75rem, min(3.6cqi, 5.8cqh), 1.0625rem);
+    container: ha-arr-info / inline-size;
+    position: relative;
+    justify-self: stretch;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: calc(var(--ha-arr-gap) * 0.45);
-    max-width: 100%;
     min-width: 0;
     text-align: center;
   }
@@ -172,7 +185,7 @@ export const cardStyles = css`
 
   .title {
     -webkit-line-clamp: 2;
-    font-size: clamp(1.05rem, 6cqmin, 2rem);
+    font-size: clamp(1rem, min(6.5cqi, 9cqh), 2rem);
     font-weight: 700;
     line-height: 1.15;
   }
@@ -180,7 +193,7 @@ export const cardStyles = css`
   .meta {
     -webkit-line-clamp: 2;
     color: var(--ha-arr-text-muted);
-    font-size: 0.8em;
+    font-size: var(--ha-arr-text-size);
   }
 
   .meta-part {
@@ -194,34 +207,40 @@ export const cardStyles = css`
 
   .added {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
-    gap: 0.5em;
+    gap: 0.4em;
     margin: 0;
-  }
-
-  .added-label {
-    color: var(--ha-arr-text-muted);
-    font-size: 0.75em;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-
-  .pill {
+    padding: 0.15em 0.6em 0.15em 0.45em;
     border-radius: 999px;
     background: var(--ha-arr-raised);
     border: 1px solid var(--ha-arr-border);
     color: var(--ha-arr-accent);
+    font-size: var(--ha-arr-text-size);
     font-variant-numeric: tabular-nums;
     font-weight: 600;
-    padding: 0.1em 0.5em;
+  }
+
+  .jellyfin-logo {
+    flex: none;
+    width: 1.15em;
+    height: 1.15em;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3ClinearGradient id='g' x1='12' y1='30' x2='72' y2='63' gradientUnits='userSpaceOnUse'%3E%3Cstop stop-color='%23AA5CC3'/%3E%3Cstop offset='1' stop-color='%2300A4DC'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' d='M24.2116 49.1581C22.6599 46.0424 32.8378 27.5879 35.9999 27.5879C39.1666 27.5895 49.3228 46.0764 47.7882 49.1581C46.2536 52.2398 25.7632 52.2738 24.2116 49.1581Z'/%3E%3Cpath fill='url(%23g)' fill-rule='evenodd' d='M0.481861 64.9951C-4.19479 55.6047 26.4765 0 36 0C45.5328 0 76.153 55.713 71.5274 64.9951C66.9018 74.2773 5.15852 74.3856 0.481861 64.9951ZM12.7358 56.847C15.8005 62.9995 56.2536 62.9314 59.2843 56.847C62.3149 50.761 42.2515 14.2605 36.0093 14.2605C29.767 14.2605 9.67118 50.6944 12.7358 56.847Z'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .overview {
     -webkit-line-clamp: 3;
     color: var(--ha-arr-text-muted);
-    font-size: 0.85em;
+    font-size: var(--ha-arr-text-size);
   }
 
   .progress {
@@ -248,31 +267,30 @@ export const cardStyles = css`
 
   .status {
     position: absolute;
-    top: calc(var(--ha-arr-gap) * 0.5);
-    right: var(--ha-arr-gap);
+    top: 0.5rem;
+    left: 0.5rem;
     display: flex;
     align-items: center;
     gap: 0.5em;
-    z-index: 2;
+    padding: 0.1em 0.55em;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: 0.75rem;
+    white-space: nowrap;
     pointer-events: none;
   }
 
   .counter {
-    color: var(--ha-arr-text-muted);
-    font-size: 0.7em;
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.04em;
   }
 
   .paused-pill {
-    border-radius: 999px;
-    background: var(--ha-arr-raised);
-    border: 1px solid var(--ha-arr-border);
-    color: var(--ha-arr-text-muted);
-    font-size: 0.65em;
-    letter-spacing: 0.08em;
-    padding: 0.15em 0.6em;
-    text-transform: uppercase;
+    box-sizing: border-box;
+    width: 0.65em;
+    height: 0.75em;
+    border-inline: 0.22em solid currentColor;
   }
 
   .controls {
@@ -334,21 +352,29 @@ export const cardStyles = css`
   }
 
   @container ha-arr (orientation: landscape) {
+    .slide {
+      padding: 0;
+    }
+
     .stage {
-      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-columns: min(66.667cqh, 40%) minmax(0, 1fr);
       grid-template-rows: minmax(0, 1fr);
       align-items: center;
       justify-items: start;
-      max-width: 52rem;
+      max-width: none;
+    }
+
+    .poster-frame {
+      width: 100%;
+      border-radius: 0;
+      box-shadow: none;
     }
 
     .info {
+      box-sizing: border-box;
       align-items: flex-start;
+      padding: var(--ha-arr-gap) var(--ha-arr-gap) var(--ha-arr-gap) 0;
       text-align: left;
-    }
-
-    .added {
-      justify-content: flex-start;
     }
 
     .overview {
@@ -356,17 +382,27 @@ export const cardStyles = css`
     }
   }
 
-  @container ha-arr (orientation: portrait) and (max-height: 20rem) {
-    .carousel {
-      font-size: clamp(0.625rem, 3.4cqmin, 1.125rem);
+  @container ha-arr (orientation: landscape) and (max-height: 14rem) {
+    .overview {
+      display: none;
     }
+  }
 
-    .title {
+  @container ha-arr (orientation: portrait) and (max-height: 20rem) {
+    .title,
+    .meta {
       -webkit-line-clamp: 1;
-      font-size: clamp(0.875rem, 6cqmin, 2rem);
     }
 
     .overview {
+      display: none;
+    }
+  }
+
+  @container ha-arr-info (max-width: 20rem) {
+    .meta-part.genres,
+    .meta-separator:has(+ .genres),
+    .genres:first-child + .meta-separator {
       display: none;
     }
   }

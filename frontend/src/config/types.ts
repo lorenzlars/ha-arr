@@ -5,6 +5,7 @@ export interface Config {
   slide_duration: number;
   show_overview: boolean;
   backdrop: boolean;
+  accent_color: string;
   language?: string;
 }
 
@@ -22,6 +23,13 @@ export interface Item {
   overview: string | null;
   date_added: string;
   poster_url: string | null;
+}
+
+export type MetaKind = 'episode' | 'episode-name' | 'year' | 'genres' | 'runtime' | 'rating';
+
+export interface MetaPart {
+  kind: MetaKind;
+  text: string;
 }
 
 export interface HassEntity {
@@ -104,6 +112,8 @@ export interface Translations {
 }
 
 export interface EditorTranslations {
+  accentColorHelper: string;
+  accentColorLabel: string;
   backdropHelper: string;
   backdropLabel: string;
   entityHelper: string;

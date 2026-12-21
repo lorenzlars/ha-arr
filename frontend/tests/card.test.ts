@@ -50,8 +50,15 @@ describe('the card shows the newest items as a carousel', () => {
     expect(text(card, '.slide.entering .meta')).toBe(
       '2016 · Drama, Science Fiction · 116 min · FSK-12',
     );
-    expect(text(card, '.slide.entering .added')).toBe('Added Today');
-    expect(text(card, '.counter')).toBe('1 / 2');
+    expect(text(card, '.slide.entering .added')).toBe('Added to Jellyfin Today');
+    expect(text(card, '.slide.entering .poster-frame .counter')).toBe('1 / 2');
+  });
+
+  it('marks the genres so a small card can drop them first', async () => {
+    const { hass } = hassAnswering(() => Promise.resolve({ items: [buildItem()] }));
+    const card = await mount(hass);
+
+    expect(text(card, '.slide.entering .meta-part.genres')).toBe('Drama, Science Fiction');
   });
 
   it('keeps every part of the meta line whole so a line only breaks between parts', async () => {
@@ -121,6 +128,25 @@ describe('the card shows the newest items as a carousel', () => {
 
     expect(card.shadowRoot?.querySelector('img.poster')).toBeNull();
     expect(text(card, '.placeholder')).toBe('Arrival');
+  });
+
+  it('colors the card with the primary theme color unless another color is configured', async () => {
+    const { hass } = hassAnswering(() => Promise.resolve({ items: [buildItem()] }));
+    const card = await mount(hass);
+    const accent = () =>
+      card.shadowRoot
+        ?.querySelector<HTMLElement>('ha-card')
+        ?.style.getPropertyValue('--ha-arr-accent');
+
+    expect(accent()).toBe('var(--primary-color)');
+
+    card.setConfig({ type: 'custom:ha-arr-card-dev', entity: ENTITY, accent_color: 'deep-orange' });
+    await card.updateComplete;
+    expect(accent()).toBe('var(--deep-orange-color)');
+
+    card.setConfig({ type: 'custom:ha-arr-card-dev', entity: ENTITY, accent_color: '#ff00aa' });
+    await card.updateComplete;
+    expect(accent()).toBe('#ff00aa');
   });
 
   it('puts the blurred poster behind the slide when the backdrop is on', async () => {

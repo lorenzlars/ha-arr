@@ -64,7 +64,10 @@ export function renderSlide(
         : nothing
     }
     <div class="stage">
-      ${renderPoster(item, title, failed, onPosterError)}
+      <div class="poster-frame">
+        ${renderPoster(item, title, failed, onPosterError)}
+        ${leaving || view.items.length < 2 ? nothing : renderStatus(view)}
+      </div>
       <div class="info">
         <h2 class="title">${title}</h2>
         ${
@@ -72,16 +75,19 @@ export function renderSlide(
             ? html`<p class="meta">
                 ${meta.map(
                   (part, index) =>
-                    html`${index > 0 ? Constants.UI.SEPARATOR : ''}<span class="meta-part"
-                        >${part}</span
-                      >`,
+                    html`${
+                        index > 0
+                          ? html`<span class="meta-separator">${Constants.UI.SEPARATOR}</span>`
+                          : ''
+                      }<span class="meta-part ${part.kind}">${part.text}</span>`,
                 )}
               </p>`
             : nothing
         }
         <p class="added">
-          <span class="added-label">${view.translations.added}</span>
-          <span class="pill"
+          <span class="jellyfin-logo" aria-hidden="true"></span>
+          <span class="visually-hidden">${view.translations.added}</span>
+          <span
             >${Format.addedDayLabel(item.date_added, view.now, view.language, view.translations)}</span
           >
         </p>
@@ -118,7 +124,13 @@ function renderControls(view: CarouselView, handlers: CarouselHandlers): Templat
 
 function renderStatus(view: CarouselView): TemplateResult {
   return html`<div class="status">
-    ${view.paused ? html`<span class="paused-pill">${view.translations.paused}</span>` : nothing}
+    ${
+      view.paused
+        ? html`<span class="paused-pill"
+            ><span class="visually-hidden">${view.translations.paused}</span></span
+          >`
+        : nothing
+    }
     <span class="counter">${view.index + 1} / ${view.items.length}</span>
   </div>`;
 }
@@ -163,7 +175,7 @@ export function renderCarousel(view: CarouselView, handlers: CarouselHandlers): 
     </div>
     ${
       multiple
-        ? html`${renderProgress(view)}${renderStatus(view)}${renderControls(view, handlers)}${renderPreload(view)}`
+        ? html`${renderProgress(view)}${renderControls(view, handlers)}${renderPreload(view)}`
         : nothing
     }
   </div>`;

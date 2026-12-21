@@ -22,19 +22,28 @@ export function episodeCode(item: Types.Item): string | undefined {
   return `S${pad(item.season_number)}E${pad(item.episode_number)}`;
 }
 
-export function metaParts(item: Types.Item, translations: Types.Translations): string[] {
-  const episode = isEpisodeOfSeries(item) ? [episodeCode(item), item.name] : [];
+export function metaParts(item: Types.Item, translations: Types.Translations): Types.MetaPart[] {
+  const episode: Array<[Types.MetaKind, string | undefined]> = isEpisodeOfSeries(item)
+    ? [
+        ['episode', episodeCode(item)],
+        ['episode-name', item.name],
+      ]
+    : [];
   const genres = item.genres.slice(0, Constants.UI.MAX_GENRES).join(Constants.UI.GENRE_SEPARATOR);
-
-  return [
+  const candidates: Array<[Types.MetaKind, string | undefined]> = [
     ...episode,
-    item.year === null ? undefined : String(item.year),
-    genres || undefined,
-    item.runtime_minutes === null
-      ? undefined
-      : Helpers.interpolate(translations.runtime, { minutes: item.runtime_minutes }),
-    item.official_rating ?? undefined,
-  ].filter((part): part is string => part !== undefined && part !== '');
+    ['year', item.year === null ? undefined : String(item.year)],
+    ['genres', genres],
+    [
+      'runtime',
+      item.runtime_minutes === null
+        ? undefined
+        : Helpers.interpolate(translations.runtime, { minutes: item.runtime_minutes }),
+    ],
+    ['rating', item.official_rating ?? undefined],
+  ];
+
+  return candidates.flatMap(([kind, text]) => (text ? [{ kind, text }] : []));
 }
 
 export function calendarDaysBetween(earlier: Date, later: Date): number {
