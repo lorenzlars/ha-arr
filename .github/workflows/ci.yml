@@ -67,6 +67,15 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Committed card matches the build
+        working-directory: custom_components/ha_arr/www
+        run: |
+          untracked=$(git ls-files --others --exclude-standard -- .)
+          if ! git diff --exit-code -- . || [ -n "$untracked" ]; then
+            echo "::error::custom_components/ha_arr/www differs from a fresh build. Run npm run build in frontend/ and commit the result."
+            exit 1
+          fi
+
   python:
     name: Python
     runs-on: ubuntu-latest

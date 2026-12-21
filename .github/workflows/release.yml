@@ -45,37 +45,12 @@ jobs:
     uses: ./.github/workflows/ci.yml
 
   release:
-    name: Build and release
+    name: Release
     needs: checks
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: frontend/.nvmrc
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Build the card
-        working-directory: frontend
-        run: |
-          npm ci
-          npm run build
-
-      - name: Package the integration
-        working-directory: custom_components/ha_arr
-        run: |
-          test -f www/ha-arr-card.js
-          test -f www/editor.js
-          zip -r "$GITHUB_WORKSPACE/ha_arr.zip" . -x "www/*-dev.js" -x "*__pycache__*"
-          unzip -l "$GITHUB_WORKSPACE/ha_arr.zip"
-
       - uses: softprops/action-gh-release@v3
         with:
-          draft: true
           generate_release_notes: true
-          files: ha_arr.zip
-          fail_on_unmatched_files: true

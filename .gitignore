@@ -4,4 +4,4 @@ __pycache__/
 .ruff_cache/
 .pytest_cache/
 .venv/
-custom_components/ha_arr/www/
+custom_components/ha_arr/www/*-dev.js
