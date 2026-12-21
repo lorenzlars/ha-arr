@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest';
+
+import * as EditorLocalize from '../src/rendering/editor/localize';
+import * as Schema from '../src/rendering/editor/schema';
+
+function fieldNames(schema: ReadonlyArray<Schema.FormSchema>): string[] {
+  const names: string[] = [];
+  for (const node of schema)
+    names.push(...('schema' in node ? fieldNames(node.schema) : [node.name]));
+  return names;
+}
+
+describe('the visual editor offers every option', () => {
+  it('lists each option of the card once', () => {
+    expect(fieldNames(Schema.SCHEMA)).toEqual([
+      'entity',
+      'max_items',
+      'slide_duration',
+      'show_overview',
+      'backdrop',
+      'language',
+    ]);
+  });
+
+  it('lets the user pick only sensors of HA Arr', () => {
+    expect(Schema.SCHEMA[0]).toEqual({
+      name: 'entity',
+      required: true,
+      selector: { entity: { filter: { integration: 'ha_arr', domain: 'sensor' } } },
+    });
+  });
+
+  it('labels and explains every field in English and German', () => {
+    for (const language of ['en', 'de']) {
+      const strings = EditorLocalize.getEditorTranslations(language, undefined);
+      for (const name of fieldNames(Schema.SCHEMA)) {
+        expect(EditorLocalize.label(strings, name)).not.toBe(name);
+        expect(EditorLocalize.helper(strings, name)).toBeTruthy();
+      }
+    }
+  });
+});
+
+describe('the visual editor writes only what differs from the defaults', () => {
+  it('shows the defaults for options the configuration leaves out', () => {
+    expect(Schema.formData({ entity: 'sensor.a' })).toEqual({
+      entity: 'sensor.a',
+      max_items: 10,
+      slide_duration: 12,
+      show_overview: true,
+      backdrop: false,
+    });
+  });
+
+  it('keeps a changed option and drops the untouched defaults', () => {
+    const config = { type: 'custom:ha-arr-card', entity: 'sensor.a' };
+    const value = { ...Schema.formData(config), backdrop: true };
+
+    expect(Schema.configFromForm(config, value)).toEqual({
+      type: 'custom:ha-arr-card',
+      entity: 'sensor.a',
+      backdrop: true,
+    });
+  });
+
+  it('removes a cleared language', () => {
+    const config = { type: 'custom:ha-arr-card', entity: 'sensor.a', language: 'de' };
+    expect(Schema.configFromForm(config, { ...config, language: '' })).not.toHaveProperty(
+      'language',
+    );
+  });
+
+  it('keeps options of the YAML that the form does not know', () => {
+    const config = { type: 'custom:ha-arr-card', entity: 'sensor.a', grid_options: { rows: 4 } };
+    expect(Schema.configFromForm(config, Schema.formData(config))).toEqual(config);
+  });
+});

@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest';
+
+import { buildHass } from './fixtures';
+import * as Config from '../src/config/config';
+
+describe('the card configuration falls back to defaults for unusable values', () => {
+  it('fills every option the user left out with its default', () => {
+    expect(Config.mergeConfig({ type: 'custom:ha-arr-card', entity: 'sensor.a' })).toEqual({
+      type: 'custom:ha-arr-card',
+      entity: 'sensor.a',
+      max_items: 10,
+      slide_duration: 12,
+      show_overview: true,
+      backdrop: false,
+    });
+  });
+
+  it('keeps valid values, including numbers written as text in YAML', () => {
+    const config = Config.mergeConfig({
+      entity: ' sensor.a ',
+      max_items: '30',
+      slide_duration: 4.5,
+      show_overview: false,
+      backdrop: true,
+      language: 'de',
+    });
+
+    expect(config).toMatchObject({
+      entity: 'sensor.a',
+      max_items: 30,
+      slide_duration: 4.5,
+      show_overview: false,
+      backdrop: true,
+      language: 'de',
+    });
+  });
+
+  it('replaces an out-of-range or wrongly typed value with its default without touching the others', () => {
+    const config = Config.mergeConfig({
+      entity: 'sensor.a',
+      max_items: 31,
+      slide_duration: 1,
+      show_overview: 'yes',
+      backdrop: true,
+    });
+
+    expect(config.max_items).toBe(10);
+    expect(config.slide_duration).toBe(12);
+    expect(config.show_overview).toBe(true);
+    expect(config.backdrop).toBe(true);
+  });
+
+  it('rejects a fractional number of items', () => {
+    expect(Config.mergeConfig({ max_items: 2.5 }).max_items).toBe(10);
+  });
+
+  it('leaves the language out when it is empty', () => {
+    expect(Config.mergeConfig({ language: '  ' })).not.toHaveProperty('language');
+  });
+});
+
+describe('the card picker offers the card for HA Arr sensors only', () => {
+  it('prefills the first HA Arr sensor in the stub configuration', () => {
+    expect(Config.getStubConfig(buildHass())).toEqual({
+      entity: 'sensor.jellyfin_recently_added',
+    });
+  });
+
+  it('leaves the entity empty when no HA Arr sensor exists', () => {
+    expect(Config.getStubConfig(buildHass({ entities: {} }))).toEqual({ entity: '' });
+    expect(Config.getStubConfig(undefined)).toEqual({ entity: '' });
+  });
+
+  it('suggests the card for an HA Arr sensor', () => {
+    expect(Config.getEntitySuggestion(buildHass(), 'sensor.jellyfin_recently_added')).toEqual({
+      config: { type: 'custom:ha-arr-card-dev', entity: 'sensor.jellyfin_recently_added' },
+    });
+  });
+
+  it('suggests nothing for a sensor of another integration', () => {
+    expect(Config.getEntitySuggestion(buildHass(), 'sensor.outside_temperature')).toBeNull();
+    expect(Config.getEntitySuggestion(undefined, 'sensor.jellyfin_recently_added')).toBeNull();
+  });
+});

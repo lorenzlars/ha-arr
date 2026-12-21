@@ -1,0 +1,57 @@
+{
+  "name": "ha-arr-card",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Home Assistant card for HA Arr: a poster carousel of what was recently added to Jellyfin",
+  "scripts": {
+    "dev": "rollup -c --watch",
+    "build": "cross-env NODE_ENV=prod rollup -c",
+    "lint": "eslint 'src/**/*.ts' 'tests/**/*.ts' --fix --format stylish",
+    "format": "prettier --write .",
+    "check:format": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lorenzlars/ha-arr.git"
+  },
+  "keywords": [
+    "home-assistant",
+    "homeassistant",
+    "jellyfin",
+    "lovelace",
+    "custom-card"
+  ],
+  "author": "Lars Lorenz",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/lorenzlars/ha-arr/issues"
+  },
+  "homepage": "https://github.com/lorenzlars/ha-arr",
+  "devDependencies": {
+    "@rollup/plugin-json": "^6.1.0",
+    "@rollup/plugin-node-resolve": "^16.0.3",
+    "@rollup/plugin-replace": "^6.0.3",
+    "@rollup/plugin-terser": "^1.0.2",
+    "@types/node": "^24.19.4",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
+    "@typescript-eslint/parser": "^8.71.1",
+    "cross-env": "^10.1.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-import-resolver-typescript": "^4.4.5",
+    "eslint-plugin-import-x": "^4.17.1",
+    "eslint-plugin-prettier": "^5.5.7",
+    "happy-dom": "^21.0.4",
+    "prettier": "^3.10.1",
+    "rollup": "^4.68.9",
+    "rollup-plugin-esbuild": "^6.2.1",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "lit": "^3.3.3"
+  }
+}

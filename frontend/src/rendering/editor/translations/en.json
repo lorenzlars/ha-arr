@@ -1,0 +1,14 @@
+{
+  "backdropHelper": "Shows the poster blurred behind each slide; the text turns light.",
+  "backdropLabel": "Blurred poster backdrop",
+  "entityHelper": "The sensor HA Arr creates for your Jellyfin server.",
+  "entityLabel": "HA Arr sensor",
+  "languageHelper": "Leave empty to follow the language of Home Assistant.",
+  "languageLabel": "Language",
+  "maxItemsHelper": "How many of the newest items the carousel shows, 1 to 30.",
+  "maxItemsLabel": "Number of items",
+  "showOverviewHelper": "Shows the first lines of the description below the title.",
+  "showOverviewLabel": "Show description",
+  "slideDurationHelper": "How long each poster stays before the next one appears.",
+  "slideDurationLabel": "Seconds per slide"
+}

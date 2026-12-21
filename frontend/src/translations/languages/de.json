@@ -1,0 +1,21 @@
+{
+  "added": "Hinzugefügt",
+  "carousel": "Neu in Jellyfin",
+  "empty": "In Jellyfin wurde noch nichts hinzugefügt.",
+  "entityMissing": "Den Sensor {entity} gibt es nicht. Prüfe unter Einstellungen, Geräte & Dienste, ob HA Arr eingerichtet ist, und wähle den Sensor im Karteneditor neu aus.",
+  "failed": "Die Liste konnte nicht von HA Arr geladen werden. Die Karte versucht es gleich erneut. ({detail})",
+  "invalidResponse": "HA Arr hat eine Antwort geschickt, die diese Karte nicht versteht. Lade die Seite neu; hilft das nicht, installiere HA Arr neu, damit Karte und Integration zusammenpassen.",
+  "loading": "Wird geladen …",
+  "next": "Weiter",
+  "noEntity": "Wähle im Karteneditor den HA-Arr-Sensor aus.",
+  "notFound": "{entity} ist kein HA-Arr-Sensor. Wähle im Karteneditor den Sensor der HA-Arr-Integration aus.",
+  "notLoaded": "Die HA-Arr-Integration läuft nicht. Richte sie unter Einstellungen, Geräte & Dienste ein oder starte Home Assistant nach der Installation neu.",
+  "pause": "Anhalten",
+  "paused": "Angehalten",
+  "previous": "Zurück",
+  "resume": "Fortsetzen",
+  "runtime": "{minutes} Min.",
+  "timeout": "HA Arr hat nicht rechtzeitig geantwortet. Die Karte versucht es gleich erneut.",
+  "today": "Heute",
+  "yesterday": "Gestern"
+}

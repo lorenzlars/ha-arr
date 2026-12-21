@@ -1,0 +1,64 @@
+export const VERSION = {
+  CURRENT: 'vPLACEHOLDER',
+};
+
+export const CARD = {
+  TYPE: 'ha-arr-card-dev',
+  EDITOR_TYPE: 'ha-arr-card-dev-editor',
+  NAME: 'HA Arr',
+  DESCRIPTION: 'A poster carousel of what was recently added to Jellyfin.',
+  DOCUMENTATION_URL: 'https://github.com/lorenzlars/ha-arr',
+  PLATFORM: 'ha_arr',
+  SENSOR_DOMAIN: 'sensor',
+};
+
+export const LOGGING = {
+  CURRENT_LOG_LEVEL: 3,
+  PREFIX: 'HA Arr',
+};
+
+export const LIMITS = {
+  MAX_ITEMS_MIN: 1,
+  MAX_ITEMS_MAX: 30,
+  SLIDE_DURATION_MIN: 3,
+  SLIDE_DURATION_MAX: 600,
+};
+
+export const TIMING = {
+  REFRESH_INTERVAL_MS: 15 * 60 * 1000,
+  RETRY_INITIAL_MS: 60 * 1000,
+  FETCH_TIMEOUT_MS: 30 * 1000,
+  CROSSFADE_MS: 320,
+};
+
+export const GESTURE = {
+  SWIPE_THRESHOLD_PX: 40,
+  TAP_TOLERANCE_PX: 10,
+};
+
+export const WEBSOCKET = {
+  ITEMS_COMMAND: 'ha_arr/items',
+  ERROR_NOT_FOUND: 'not_found',
+  ERROR_UNKNOWN_COMMAND: 'unknown_command',
+};
+
+export const UI = {
+  SEPARATOR: ' · ',
+  GENRE_SEPARATOR: ', ',
+  MAX_GENRES: 3,
+  EPISODE_TYPE: 'Episode',
+};
+
+export const GRID: {
+  columns: number;
+  rows: number;
+  min_columns: number;
+  min_rows: number;
+} = {
+  columns: 12,
+  rows: 6,
+  min_columns: 6,
+  min_rows: 4,
+};
+
+export const CARD_SIZE = 8;

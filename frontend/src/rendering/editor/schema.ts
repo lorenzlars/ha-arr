@@ -1,0 +1,96 @@
+import * as Config from '../../config/config';
+import * as Constants from '../../config/constants';
+import * as Localize from '../../translations/localize';
+
+export interface SelectorSchema {
+  name: string;
+  required?: boolean;
+  selector:
+    | { entity: { filter: { integration: string; domain: string } } }
+    | { number: { min: number; max: number; mode: 'box'; unit_of_measurement?: string } }
+    | { boolean: Record<string, never> }
+    | { language: { languages: string[]; native_name: boolean } };
+}
+
+export interface GridSchema {
+  type: 'grid';
+  name: '';
+  schema: ReadonlyArray<SelectorSchema>;
+}
+
+export type FormSchema = SelectorSchema | GridSchema;
+
+export const SCHEMA: ReadonlyArray<FormSchema> = [
+  {
+    name: 'entity',
+    required: true,
+    selector: {
+      entity: {
+        filter: { integration: Constants.CARD.PLATFORM, domain: Constants.CARD.SENSOR_DOMAIN },
+      },
+    },
+  },
+  {
+    type: 'grid',
+    name: '',
+    schema: [
+      {
+        name: 'max_items',
+        selector: {
+          number: {
+            min: Constants.LIMITS.MAX_ITEMS_MIN,
+            max: Constants.LIMITS.MAX_ITEMS_MAX,
+            mode: 'box',
+          },
+        },
+      },
+      {
+        name: 'slide_duration',
+        selector: {
+          number: {
+            min: Constants.LIMITS.SLIDE_DURATION_MIN,
+            max: Constants.LIMITS.SLIDE_DURATION_MAX,
+            mode: 'box',
+            unit_of_measurement: 's',
+          },
+        },
+      },
+    ],
+  },
+  {
+    type: 'grid',
+    name: '',
+    schema: [
+      { name: 'show_overview', selector: { boolean: {} } },
+      { name: 'backdrop', selector: { boolean: {} } },
+    ],
+  },
+  {
+    name: 'language',
+    selector: {
+      language: { languages: Object.keys(Localize.TRANSLATIONS), native_name: true },
+    },
+  },
+];
+
+export function formData(config: Record<string, unknown>): Record<string, unknown> {
+  const defaults: Record<string, unknown> = {};
+  for (const key of Config.OPTIONAL_KEYS) defaults[key] = Config.DEFAULT_CONFIG[key];
+  return { ...defaults, ...config };
+}
+
+export function configFromForm(
+  config: Record<string, unknown>,
+  value: Record<string, unknown>,
+): Record<string, unknown> {
+  const next: Record<string, unknown> = { ...config, ...value };
+
+  for (const key of Config.OPTIONAL_KEYS) {
+    if (next[key] === Config.DEFAULT_CONFIG[key]) delete next[key];
+  }
+  for (const key of Object.keys(next)) {
+    if (next[key] === undefined || next[key] === '') delete next[key];
+  }
+
+  return next;
+}

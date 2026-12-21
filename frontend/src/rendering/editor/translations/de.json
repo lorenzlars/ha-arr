@@ -1,0 +1,14 @@
+{
+  "backdropHelper": "Zeigt das Poster unscharf hinter jeder Folie; die Schrift wird hell.",
+  "backdropLabel": "Unscharfes Poster als Hintergrund",
+  "entityHelper": "Der Sensor, den HA Arr für deinen Jellyfin-Server anlegt.",
+  "entityLabel": "HA-Arr-Sensor",
+  "languageHelper": "Leer lassen, um der Sprache von Home Assistant zu folgen.",
+  "languageLabel": "Sprache",
+  "maxItemsHelper": "Wie viele der neuesten Einträge das Karussell zeigt, 1 bis 30.",
+  "maxItemsLabel": "Anzahl Einträge",
+  "showOverviewHelper": "Zeigt die ersten Zeilen der Beschreibung unter dem Titel.",
+  "showOverviewLabel": "Beschreibung anzeigen",
+  "slideDurationHelper": "Wie lange jedes Poster stehen bleibt, bevor das nächste erscheint.",
+  "slideDurationLabel": "Sekunden pro Folie"
+}

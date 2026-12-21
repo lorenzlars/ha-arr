@@ -1,0 +1,199 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { buildEpisode, buildHass, buildItem } from './fixtures';
+import * as Constants from '../src/config/constants';
+import type * as Types from '../src/config/types';
+import { HaArrCard } from '../src/ha-arr-card';
+
+const ENTITY = 'sensor.jellyfin_recently_added';
+
+function hassAnswering(answer: () => Promise<unknown>, overrides: Partial<Types.Hass> = {}) {
+  const callWS = vi.fn(() => answer());
+  return { hass: buildHass({ callWS: callWS as Types.Hass['callWS'], ...overrides }), callWS };
+}
+
+async function settle(card: HaArrCard): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  await card.updateComplete;
+}
+
+async function mount(hass: Types.Hass, config: Record<string, unknown> = {}): Promise<HaArrCard> {
+  const card = new HaArrCard();
+  card.setConfig({ type: 'custom:ha-arr-card-dev', entity: ENTITY, ...config });
+  card.hass = hass;
+  document.body.appendChild(card);
+  await settle(card);
+  return card;
+}
+
+function text(card: HaArrCard, selector: string): string | undefined {
+  return card.shadowRoot?.querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim();
+}
+
+function press(card: HaArrCard, key: string): void {
+  card.shadowRoot
+    ?.querySelector('.carousel')
+    ?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+}
+
+afterEach(() => {
+  vi.useRealTimers();
+  document.body.innerHTML = '';
+});
+
+describe('the card shows the newest items as a carousel', () => {
+  it('starts with the newest item and counts the slides', async () => {
+    const { hass } = hassAnswering(() => Promise.resolve({ items: [buildItem(), buildEpisode()] }));
+    const card = await mount(hass);
+
+    expect(text(card, '.slide.entering .title')).toBe('Arrival');
+    expect(text(card, '.slide.entering .meta')).toBe(
+      '2016 · Drama, Science Fiction · 116 min · FSK-12',
+    );
+    expect(text(card, '.slide.entering .added')).toBe('Added Today');
+    expect(text(card, '.counter')).toBe('1 / 2');
+  });
+
+  it('keeps every part of the meta line whole so a line only breaks between parts', async () => {
+    const { hass } = hassAnswering(() => Promise.resolve({ items: [buildItem()] }));
+    const card = await mount(hass);
+
+    const parts = [...(card.shadowRoot?.querySelectorAll('.slide.entering .meta-part') ?? [])];
+    expect(parts.map((part) => part.textContent)).toEqual([
+      '2016',
+      'Drama, Science Fiction',
+      '116 min',
+      'FSK-12',
+    ]);
+  });
+
+  it('lets the old slide fade out completely before the new one fades in', async () => {
+    const { hass } = hassAnswering(() => Promise.resolve({ items: [buildItem(), buildEpisode()] }));
+    const card = await mount(hass);
+    vi.useFakeTimers();
+
+    press(card, 'ArrowRight');
+    await card.updateComplete;
+    const leaving = card.shadowRoot?.querySelector('.slide.leaving');
+    expect(leaving?.nextElementSibling?.matches('.slide.entering')).toBe(true);
+
+    vi.advanceTimersByTime(Constants.TIMING.CROSSFADE_MS);
+    await card.updateComplete;
+    expect(card.shadowRoot?.querySelector('.slide.leaving')).not.toBeNull();
+
+    vi.advanceTimersByTime(Constants.TIMING.CROSSFADE_MS);
+    await card.updateComplete;
+    expect(card.shadowRoot?.querySelector('.slide.leaving')).toBeNull();
+    expect(text(card, '.slide.entering .title')).toBe('Northern Lights');
+  });
+
+  it('moves on with the arrow keys and pauses with space', async () => {
+    const { hass } = hassAnswering(() => Promise.resolve({ items: [buildItem(), buildEpisode()] }));
+    const card = await mount(hass);
+
+    press(card, 'ArrowRight');
+    await card.updateComplete;
+    expect(text(card, '.slide.entering .title')).toBe('Northern Lights');
+    expect(text(card, '.counter')).toBe('2 / 2');
+
+    press(card, ' ');
+    await card.updateComplete;
+    expect(text(card, '.paused-pill')).toBe('Paused');
+    expect(card.shadowRoot?.querySelector('.progress-bar.paused')).not.toBeNull();
+  });
+
+  it('shows no more items than configured', async () => {
+    const { hass } = hassAnswering(() =>
+      Promise.resolve({ items: [buildItem({ id: 'a' }), buildItem({ id: 'b' })] }),
+    );
+    const card = await mount(hass, { max_items: 1 });
+
+    expect(card.shadowRoot?.querySelector('.counter')).toBeNull();
+    expect(card.shadowRoot?.querySelectorAll('.slide')).toHaveLength(1);
+  });
+
+  it('shows the title in place of a poster that fails to load', async () => {
+    const { hass } = hassAnswering(() => Promise.resolve({ items: [buildItem()] }));
+    const card = await mount(hass);
+
+    card.shadowRoot?.querySelector('img.poster')?.dispatchEvent(new Event('error'));
+    await card.updateComplete;
+
+    expect(card.shadowRoot?.querySelector('img.poster')).toBeNull();
+    expect(text(card, '.placeholder')).toBe('Arrival');
+  });
+
+  it('puts the blurred poster behind the slide when the backdrop is on', async () => {
+    const { hass } = hassAnswering(() => Promise.resolve({ items: [buildItem()] }));
+    const card = await mount(hass, { backdrop: true });
+
+    expect(card.shadowRoot?.querySelector('ha-card.backdrop')).not.toBeNull();
+    expect(card.shadowRoot?.querySelector('img.backdrop-image')?.getAttribute('src')).toBe(
+      '/api/ha_arr/poster/movie-1?authSig=abc',
+    );
+  });
+});
+
+describe('the card explains what is missing', () => {
+  it('asks for a sensor when none is configured', async () => {
+    const { hass } = hassAnswering(() => Promise.resolve({ items: [] }));
+    const card = await mount(hass, { entity: '' });
+
+    expect(text(card, '.notice-message')).toBe('Pick the HA Arr sensor in the card editor.');
+  });
+
+  it('names a sensor that does not belong to HA Arr', async () => {
+    const { hass } = hassAnswering(() =>
+      Promise.reject({ code: 'not_found', message: 'Unknown entity' }),
+    );
+    const card = await mount(hass);
+
+    expect(text(card, '.notice.error .notice-message')).toBe(
+      `${ENTITY} is not an HA Arr sensor. Pick the sensor of the HA Arr integration in the card editor.`,
+    );
+  });
+
+  it('says so in German when nothing was added yet', async () => {
+    const { hass } = hassAnswering(() => Promise.resolve({ items: [] }), {
+      locale: { language: 'de' },
+    });
+    const card = await mount(hass);
+
+    expect(text(card, '.notice-message')).toBe('In Jellyfin wurde noch nichts hinzugefügt.');
+  });
+});
+
+describe('the card reacts to Home Assistant updates only where it must', () => {
+  it('neither redraws nor refetches when another entity changes', async () => {
+    const { hass, callWS } = hassAnswering(() => Promise.resolve({ items: [buildItem()] }));
+    const card = await mount(hass);
+    const render = vi.spyOn(card as unknown as { render: () => unknown }, 'render');
+
+    card.hass = buildHass({
+      ...hass,
+      states: {
+        ...hass.states,
+        'light.kitchen': { entity_id: 'light.kitchen', state: 'on', attributes: {} },
+      },
+    });
+    await settle(card);
+
+    expect(render).not.toHaveBeenCalled();
+    expect(callWS).toHaveBeenCalledTimes(1);
+  });
+
+  it('refetches when the sensor reports a new item', async () => {
+    const { hass, callWS } = hassAnswering(() => Promise.resolve({ items: [buildItem()] }));
+    const card = await mount(hass);
+
+    card.hass = buildHass({
+      ...hass,
+      states: {
+        [ENTITY]: { entity_id: ENTITY, state: '2026-12-21T10:00:00+00:00', attributes: {} },
+      },
+    });
+    await settle(card);
+
+    expect(callWS).toHaveBeenCalledTimes(2);
+  });
+});
