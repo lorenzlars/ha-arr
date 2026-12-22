@@ -19,7 +19,8 @@ from .const import DOMAIN
 _LOGGER = logging.getLogger(__name__)
 
 ITEM_ID_PATTERN = re.compile(r"[0-9a-f]{32}")
-POSTER_MAX_WIDTH = 720
+POSTER_MAX_WIDTH = 240
+POSTER_QUALITY = 80
 REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=10)
 TICKS_PER_MINUTE = 600_000_000
 PLAYED_IDS_PER_REQUEST = 100
@@ -219,7 +220,10 @@ class JellyfinClient:
         try:
             async with self._session.get(
                 f"{self._url}{path}",
-                params={"maxWidth": str(POSTER_MAX_WIDTH)},
+                params={
+                    "maxWidth": str(POSTER_MAX_WIDTH),
+                    "quality": str(POSTER_QUALITY),
+                },
                 headers=self._headers,
                 timeout=REQUEST_TIMEOUT,
             ) as response:

@@ -178,7 +178,8 @@ async def test_signed_poster_url_is_proxied_without_exposing_the_key(
     assert response.headers["Cache-Control"] == "private, max-age=86400"
     _, url, _, headers = aioclient_mock.mock_calls[-1]
     assert url.path == f"/Items/{MOVIE_ID}/Images/Primary"
-    assert url.query["maxWidth"] == "720"
+    assert url.query["maxWidth"] == "240"
+    assert url.query["quality"] == "80"
     assert 'Token="' in headers["Authorization"]
 
 
