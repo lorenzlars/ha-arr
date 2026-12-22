@@ -94,13 +94,6 @@ describe('the card shows the newest items as a carousel', () => {
     expect(card.shadowRoot?.querySelector('.slide.entering .episode-name')).toBeNull();
   });
 
-  it('marks the genres so a small card can drop them first', async () => {
-    const { hass } = hassAnswering(() => Promise.resolve({ items: [buildItem()] }));
-    const card = await mount(hass);
-
-    expect(text(card, '.slide.entering .meta-part.genres')).toBe('Drama, Science Fiction');
-  });
-
   it('names the episode under the series title and shows its code as a badge', async () => {
     const { hass } = hassAnswering(() => Promise.resolve({ items: [buildEpisode()] }));
     const card = await mount(hass);

@@ -185,6 +185,7 @@ export const cardStyles = css`
     flex-wrap: wrap;
     justify-content: center;
     gap: var(--ha-arr-badge-gap);
+    max-width: 100%;
     max-height: calc(var(--ha-arr-badge-height) * 2 + var(--ha-arr-badge-gap));
     margin: 0;
     padding: 0;
@@ -416,23 +417,7 @@ export const cardStyles = css`
       -webkit-line-clamp: 1;
     }
 
-    .meta {
-      max-height: var(--ha-arr-badge-height);
-    }
-
     .overview {
-      display: none;
-    }
-  }
-
-  @container ha-arr (orientation: portrait) and (max-width: 21.25rem) {
-    .meta-part.genres {
-      display: none;
-    }
-  }
-
-  @container ha-arr (orientation: landscape) and (max-width: 35rem) {
-    .meta-part.genres {
       display: none;
     }
   }

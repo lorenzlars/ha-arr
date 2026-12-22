@@ -17,7 +17,7 @@ const e=globalThis,t=e.ShadowRoot&&(void 0===e.ShadyCSS||e.ShadyCSS.nativeShadow
         <h2 class="title">${s}</h2>
         ${n?L`<p class="episode-name">${n}</p>`:K}
         ${o.length>0?L`<ul class="meta">
-                ${o.map(e=>L`<li class="meta-part ${e.kind}">
+                ${o.map(e=>L`<li class="meta-part">
                       <ha-icon icon=${xe[e.kind]} aria-hidden="true"></ha-icon>
                       <span>${e.text}</span>
                     </li>`)}
@@ -200,6 +200,7 @@ const e=globalThis,t=e.ShadowRoot&&(void 0===e.ShadyCSS||e.ShadyCSS.nativeShadow
     flex-wrap: wrap;
     justify-content: center;
     gap: var(--ha-arr-badge-gap);
+    max-width: 100%;
     max-height: calc(var(--ha-arr-badge-height) * 2 + var(--ha-arr-badge-gap));
     margin: 0;
     padding: 0;
@@ -431,23 +432,7 @@ const e=globalThis,t=e.ShadowRoot&&(void 0===e.ShadyCSS||e.ShadyCSS.nativeShadow
       -webkit-line-clamp: 1;
     }
 
-    .meta {
-      max-height: var(--ha-arr-badge-height);
-    }
-
     .overview {
-      display: none;
-    }
-  }
-
-  @container ha-arr (orientation: portrait) and (max-width: 21.25rem) {
-    .meta-part.genres {
-      display: none;
-    }
-  }
-
-  @container ha-arr (orientation: landscape) and (max-width: 35rem) {
-    .meta-part.genres {
       display: none;
     }
   }
