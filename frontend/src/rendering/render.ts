@@ -12,7 +12,7 @@ export interface CarouselView {
   slideKey: number;
   paused: boolean;
   showOverview: boolean;
-  backdrop: boolean;
+  showProgress: boolean;
   interactive: boolean;
   failedPosters: ReadonlySet<string>;
   translations: Types.Translations;
@@ -55,14 +55,8 @@ export function renderSlide(
   const episodeName = Format.episodeName(item);
   const meta = Format.metaParts(item, view.translations);
   const failed = view.failedPosters.has(item.id);
-  const showBackdrop = view.backdrop && item.poster_url !== null && !failed;
 
   return html`<div class="slide ${leaving ? 'leaving' : 'entering'}" aria-hidden=${leaving}>
-    ${
-      showBackdrop
-        ? html`<img class="backdrop-image" src=${item.poster_url} alt="" aria-hidden="true" />`
-        : nothing
-    }
     <div class="stage">
       <div class="poster-frame">
         ${renderPoster(item, title, failed, onPosterError)}
@@ -168,7 +162,7 @@ export function renderCarousel(view: CarouselView, handlers: CarouselHandlers): 
     </div>
     ${
       multiple
-        ? html`${renderProgress(view)}${view.interactive ? renderControls(view, handlers) : nothing}${renderPreload(view)}`
+        ? html`${view.showProgress ? renderProgress(view) : nothing}${view.interactive ? renderControls(view, handlers) : nothing}${renderPreload(view)}`
         : nothing
     }
   </div>`;

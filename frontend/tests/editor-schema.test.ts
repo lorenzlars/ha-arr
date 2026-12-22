@@ -20,7 +20,7 @@ describe('the visual editor offers every option', () => {
       'series_count',
       'slide_duration',
       'show_overview',
-      'backdrop',
+      'show_progress',
       'random_order',
       'hide_watched',
       'interactive',
@@ -58,7 +58,7 @@ describe('the visual editor writes only what differs from the defaults', () => {
       series_count: 10,
       slide_duration: 12,
       show_overview: true,
-      backdrop: false,
+      show_progress: true,
       accent_color: 'primary',
       random_order: false,
       hide_watched: false,
@@ -68,12 +68,12 @@ describe('the visual editor writes only what differs from the defaults', () => {
 
   it('keeps a changed option and drops the untouched defaults', () => {
     const config = { type: 'custom:ha-arr-card', entity: 'sensor.a' };
-    const value = { ...Schema.formData(config), backdrop: true };
+    const value = { ...Schema.formData(config), show_progress: false };
 
     expect(Schema.configFromForm(config, value)).toEqual({
       type: 'custom:ha-arr-card',
       entity: 'sensor.a',
-      backdrop: true,
+      show_progress: false,
     });
   });
 

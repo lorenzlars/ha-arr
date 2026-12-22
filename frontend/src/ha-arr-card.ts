@@ -1,6 +1,5 @@
 import { LitElement, type TemplateResult, html } from 'lit';
 import { property, state } from 'lit/decorators.js';
-import { classMap } from 'lit/directives/class-map.js';
 import { styleMap } from 'lit/directives/style-map.js';
 
 import * as Config from './config/config';
@@ -319,7 +318,7 @@ export class HaArrCard extends LitElement {
           slideKey: this._slideKey,
           paused: this._paused,
           showOverview: this._config.show_overview,
-          backdrop: this._config.backdrop,
+          showProgress: this._config.show_progress,
           interactive: this._config.interactive,
           failedPosters: this._failedPosters,
           translations,
@@ -354,10 +353,7 @@ export class HaArrCard extends LitElement {
     const language = Localize.getEffectiveLanguage(this._config.language, this._hass?.locale);
     const translations = Localize.getTranslations(language);
 
-    return html`<ha-card
-      class=${classMap({ backdrop: this._config.backdrop })}
-      style=${styleMap(Styles.customProperties(this._config))}
-    >
+    return html`<ha-card style=${styleMap(Styles.customProperties(this._config))}>
       ${this._renderContent(translations)}
     </ha-card>`;
   }

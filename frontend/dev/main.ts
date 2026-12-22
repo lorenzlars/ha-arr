@@ -201,8 +201,11 @@ const VARIANTS: Variant[] = [
     title: 'Both kinds off',
     config: { entity: 'sensor.demo_mixed', show_movies: false, show_series: false },
   },
-  { title: 'Backdrop', config: { entity: 'sensor.demo_mixed', backdrop: true } },
   { title: 'Without overview', config: { entity: 'sensor.demo_mixed', show_overview: false } },
+  {
+    title: 'Without progress bar',
+    config: { entity: 'sensor.demo_mixed', show_progress: false },
+  },
   {
     title: 'Theme accent colour',
     config: { entity: 'sensor.demo_movies', accent_color: 'deep-orange' },

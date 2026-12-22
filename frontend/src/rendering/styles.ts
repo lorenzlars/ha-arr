@@ -52,16 +52,6 @@ export const cardStyles = css`
     container-type: size;
   }
 
-  ha-card.backdrop {
-    --ha-arr-surface: #06070b;
-    --ha-arr-text: #f3f4f8;
-    --ha-arr-text-muted: #a2abbb;
-    --ha-arr-border: rgba(255, 255, 255, 0.12);
-    --ha-arr-raised: rgba(255, 255, 255, 0.06);
-    --ha-arr-track: rgba(255, 255, 255, 0.16);
-    --ha-arr-poster-shadow: 0 1.5rem 3rem rgba(0, 0, 0, 0.55);
-  }
-
   .carousel,
   .notice {
     --ha-arr-gap: clamp(0.5rem, 3cqmin, 1.25rem);
@@ -94,7 +84,6 @@ export const cardStyles = css`
     place-items: center;
     min-height: 0;
     overflow: hidden;
-    isolation: isolate;
     padding: var(--ha-arr-gap) var(--ha-arr-gap) var(--ha-arr-footer-height);
     box-sizing: border-box;
   }
@@ -110,16 +99,6 @@ export const cardStyles = css`
 
   .slide.leaving + .slide.entering {
     animation-delay: var(--ha-arr-crossfade);
-  }
-
-  .backdrop-image {
-    position: absolute;
-    inset: -3rem;
-    width: calc(100% + 6rem);
-    height: calc(100% + 6rem);
-    object-fit: cover;
-    filter: blur(2.5rem) brightness(0.32) saturate(1.3);
-    z-index: -1;
   }
 
   .stage {
@@ -164,9 +143,9 @@ export const cardStyles = css`
   }
 
   .info {
-    --ha-arr-text-size: clamp(0.75rem, min(3.6cqi, 5.8cqh), 1.0625rem);
-    --ha-arr-body-size: clamp(0.9375rem, min(4.5cqi, 7.25cqh), 1.3125rem);
-    container: ha-arr-info / inline-size;
+    --ha-arr-info-width: min(34rem, 100cqw - 2 * var(--ha-arr-gap));
+    --ha-arr-text-size: clamp(0.75rem, min(0.036 * var(--ha-arr-info-width), 5.8cqh), 1.0625rem);
+    --ha-arr-body-size: clamp(0.9375rem, min(0.045 * var(--ha-arr-info-width), 7.25cqh), 1.3125rem);
     position: relative;
     justify-self: stretch;
     display: flex;
@@ -188,7 +167,7 @@ export const cardStyles = css`
 
   .title {
     -webkit-line-clamp: 2;
-    font-size: clamp(1.25rem, min(8.125cqi, 11.25cqh), 2.5rem);
+    font-size: clamp(1.25rem, min(0.08125 * var(--ha-arr-info-width), 11.25cqh), 2.5rem);
     font-weight: 700;
     line-height: 1.15;
   }
@@ -382,7 +361,7 @@ export const cardStyles = css`
 
   @container ha-arr (orientation: landscape) {
     .carousel {
-      --ha-arr-poster-column: min(66.667cqh, 40%);
+      --ha-arr-poster-column: min(66.667cqh, 40cqw);
     }
 
     .slide {
@@ -404,6 +383,7 @@ export const cardStyles = css`
     }
 
     .info {
+      --ha-arr-info-width: calc(100cqw - var(--ha-arr-poster-column) - 2 * var(--ha-arr-gap));
       box-sizing: border-box;
       align-items: flex-start;
       margin-bottom: var(--ha-arr-footer-height);
@@ -445,7 +425,13 @@ export const cardStyles = css`
     }
   }
 
-  @container ha-arr-info (max-width: 20rem) {
+  @container ha-arr (orientation: portrait) and (max-width: 21.25rem) {
+    .meta-part.genres {
+      display: none;
+    }
+  }
+
+  @container ha-arr (orientation: landscape) and (max-width: 35rem) {
     .meta-part.genres {
       display: none;
     }

@@ -242,14 +242,37 @@ describe('the card shows the newest items as a carousel', () => {
     expect(accent()).toBe('#ff00aa');
   });
 
-  it('puts the blurred poster behind the slide when the backdrop is on', async () => {
+  it('shows the progress bar unless it is switched off', async () => {
+    const { hass } = hassAnswering(() => Promise.resolve({ items: [buildItem(), buildEpisode()] }));
+    const card = await mount(hass);
+    expect(card.shadowRoot?.querySelector('.progress-bar')).not.toBeNull();
+
+    configure(card, { show_progress: false });
+    await card.updateComplete;
+    expect(card.shadowRoot?.querySelector('.progress')).toBeNull();
+  });
+
+  it('moves on by itself without the progress bar', async () => {
+    const { hass } = hassAnswering(() => Promise.resolve({ items: [buildItem(), buildEpisode()] }));
+    vi.useFakeTimers();
+    const card = new HaArrCard();
+    configure(card, { show_progress: false, slide_duration: 3 });
+    card.hass = hass;
+    document.body.appendChild(card);
+    await vi.advanceTimersByTimeAsync(0);
+    await card.updateComplete;
+    expect(text(card, '.slide.entering .title')).toBe('Arrival');
+
+    await vi.advanceTimersByTimeAsync(3000);
+    await card.updateComplete;
+    expect(text(card, '.slide.entering .title')).toBe('Northern Lights');
+  });
+
+  it('still loads with the removed backdrop option in its configuration', async () => {
     const { hass } = hassAnswering(() => Promise.resolve({ items: [buildItem()] }));
     const card = await mount(hass, { backdrop: true });
 
-    expect(card.shadowRoot?.querySelector('ha-card.backdrop')).not.toBeNull();
-    expect(card.shadowRoot?.querySelector('img.backdrop-image')?.getAttribute('src')).toBe(
-      '/api/ha_arr/poster/movie-1?authSig=abc',
-    );
+    expect(text(card, '.slide.entering .title')).toBe('Arrival');
   });
 });
 

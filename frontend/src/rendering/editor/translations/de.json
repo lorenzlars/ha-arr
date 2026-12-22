@@ -1,8 +1,6 @@
 {
   "accentColorHelper": "Farbe von Datum und Fortschrittsbalken. Beim Standard folgt sie der Hauptfarbe deines Themes.",
   "accentColorLabel": "Akzentfarbe",
-  "backdropHelper": "Zeigt das Poster unscharf hinter jeder Folie; die Schrift wird hell.",
-  "backdropLabel": "Unscharfes Poster als Hintergrund",
   "entityHelper": "Der Sensor, den HA Arr für deinen Jellyfin-Server anlegt.",
   "entityLabel": "HA-Arr-Sensor",
   "hideWatchedHelper": "Lässt Filme weg, die irgendein Jellyfin-Benutzer gesehen hat, und Staffeln oder Serien, deren Folgen einer von ihnen alle gesehen hat; die Anzahlen oben zählen dann nur, was noch niemand gesehen hat.",
@@ -21,6 +19,8 @@
   "showMoviesLabel": "Filme anzeigen",
   "showOverviewHelper": "Zeigt die ersten Zeilen der Beschreibung unter dem Titel.",
   "showOverviewLabel": "Beschreibung anzeigen",
+  "showProgressHelper": "Zeigt oben einen schmalen Balken, der sich bis zur nächsten Folie füllt.",
+  "showProgressLabel": "Fortschrittsbalken anzeigen",
   "showSeriesHelper": "Zeigt neue Folgen im Karussell; mehrere neue Folgen einer Serie teilen sich eine Folie.",
   "showSeriesLabel": "Serien anzeigen",
   "slideDurationHelper": "Wie lange jedes Poster stehen bleibt, bevor das nächste erscheint.",

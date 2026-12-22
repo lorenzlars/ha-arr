@@ -14,7 +14,7 @@ describe('the card configuration falls back to defaults for unusable values', ()
       series_count: 10,
       slide_duration: 12,
       show_overview: true,
-      backdrop: false,
+      show_progress: true,
       accent_color: 'primary',
       random_order: false,
       hide_watched: false,
@@ -30,7 +30,7 @@ describe('the card configuration falls back to defaults for unusable values', ()
       series_count: 5,
       slide_duration: 4.5,
       show_overview: false,
-      backdrop: true,
+      show_progress: false,
       accent_color: ' red ',
       random_order: true,
       hide_watched: true,
@@ -45,7 +45,7 @@ describe('the card configuration falls back to defaults for unusable values', ()
       series_count: 5,
       slide_duration: 4.5,
       show_overview: false,
-      backdrop: true,
+      show_progress: false,
       accent_color: 'red',
       random_order: true,
       hide_watched: true,
@@ -62,7 +62,8 @@ describe('the card configuration falls back to defaults for unusable values', ()
       show_series: 'no',
       slide_duration: 1,
       show_overview: 'yes',
-      backdrop: true,
+      show_progress: 'yes',
+      hide_watched: true,
       random_order: 'yes',
     });
 
@@ -71,8 +72,16 @@ describe('the card configuration falls back to defaults for unusable values', ()
     expect(config.show_series).toBe(true);
     expect(config.slide_duration).toBe(12);
     expect(config.show_overview).toBe(true);
-    expect(config.backdrop).toBe(true);
+    expect(config.show_progress).toBe(true);
+    expect(config.hide_watched).toBe(true);
     expect(config.random_order).toBe(false);
+  });
+
+  it('ignores the removed backdrop option without touching the others', () => {
+    const config = Config.mergeConfig({ entity: 'sensor.a', backdrop: true, show_overview: false });
+
+    expect(config).not.toHaveProperty('backdrop');
+    expect(config.show_overview).toBe(false);
   });
 
   it('rejects a fractional number of items', () => {

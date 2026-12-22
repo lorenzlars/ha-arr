@@ -7,7 +7,7 @@ export interface Config {
   series_count: number;
   slide_duration: number;
   show_overview: boolean;
-  backdrop: boolean;
+  show_progress: boolean;
   accent_color: string;
   random_order: boolean;
   hide_watched: boolean;
@@ -122,8 +122,6 @@ export interface Translations {
 export interface EditorTranslations {
   accentColorHelper: string;
   accentColorLabel: string;
-  backdropHelper: string;
-  backdropLabel: string;
   entityHelper: string;
   entityLabel: string;
   hideWatchedHelper: string;
@@ -142,6 +140,8 @@ export interface EditorTranslations {
   showMoviesLabel: string;
   showOverviewHelper: string;
   showOverviewLabel: string;
+  showProgressHelper: string;
+  showProgressLabel: string;
   showSeriesHelper: string;
   showSeriesLabel: string;
   slideDurationHelper: string;
