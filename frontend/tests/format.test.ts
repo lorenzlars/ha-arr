@@ -15,7 +15,8 @@ describe('the meta line lists what is known about an item', () => {
   it('lists year, genres, runtime and rating for a movie in English', () => {
     expect(Format.metaParts(buildItem(), en)).toEqual([
       { kind: 'year', text: '2016' },
-      { kind: 'genres', text: 'Drama, Science Fiction' },
+      { kind: 'genres', text: 'Drama' },
+      { kind: 'genres', text: 'Science Fiction' },
       { kind: 'runtime', text: '116 min' },
       { kind: 'rating', text: 'FSK-12' },
     ]);
@@ -24,20 +25,26 @@ describe('the meta line lists what is known about an item', () => {
   it('writes the runtime the German way', () => {
     expect(texts(Format.metaParts(buildItem(), de))).toEqual([
       '2016',
-      'Drama, Science Fiction',
+      'Drama',
+      'Science Fiction',
       '116 Min.',
       'FSK-12',
     ]);
   });
 
-  it('shows at most three genres and skips what is missing', () => {
+  it('lists every genre on its own and skips what is missing', () => {
     const item = buildItem({
       year: null,
       genres: ['A', 'B', 'C', 'D'],
       runtime_minutes: null,
       official_rating: null,
     });
-    expect(Format.metaParts(item, en)).toEqual([{ kind: 'genres', text: 'A, B, C' }]);
+    expect(Format.metaParts(item, en)).toEqual([
+      { kind: 'genres', text: 'A' },
+      { kind: 'genres', text: 'B' },
+      { kind: 'genres', text: 'C' },
+      { kind: 'genres', text: 'D' },
+    ]);
   });
 
   it('puts the episode code first, names the episode apart and uses the series as title', () => {

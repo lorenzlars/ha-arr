@@ -44,11 +44,6 @@ export const WEBSOCKET = {
   ERROR_UNKNOWN_COMMAND: 'unknown_command',
 };
 
-export const UI = {
-  GENRE_SEPARATOR: ', ',
-  MAX_GENRES: 3,
-};
-
 export const META_ICONS: Record<Types.MetaKind, string> = {
   episode: 'mdi:television-play',
   year: 'mdi:calendar-blank',

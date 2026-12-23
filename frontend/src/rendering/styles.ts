@@ -179,17 +179,13 @@ export const cardStyles = css`
   }
 
   .meta {
-    --ha-arr-badge-height: 1.75em;
-    --ha-arr-badge-gap: 0.35em;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: var(--ha-arr-badge-gap);
+    gap: 0.35em;
     max-width: 100%;
-    max-height: calc(var(--ha-arr-badge-height) * 2 + var(--ha-arr-badge-gap));
     margin: 0;
     padding: 0;
-    overflow: hidden;
     list-style: none;
     color: var(--ha-arr-text-muted);
     font-size: var(--ha-arr-text-size);
@@ -201,7 +197,7 @@ export const cardStyles = css`
     display: flex;
     align-items: center;
     gap: 0.3em;
-    height: var(--ha-arr-badge-height);
+    height: 1.75em;
     max-width: 100%;
     padding: 0 0.65em 0 0.5em;
     border-radius: 999px;

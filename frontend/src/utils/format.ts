@@ -1,5 +1,4 @@
 import * as Helpers from './helpers';
-import * as Constants from '../config/constants';
 import type * as Types from '../config/types';
 
 function pad(value: number): string {
@@ -30,11 +29,10 @@ export function metaParts(item: Types.Item, translations: Types.Translations): T
   const episode: Array<[Types.MetaKind, string | undefined]> = isPartOfSeries(item)
     ? [['episode', episodeCode(item)]]
     : [];
-  const genres = item.genres.slice(0, Constants.UI.MAX_GENRES).join(Constants.UI.GENRE_SEPARATOR);
   const candidates: Array<[Types.MetaKind, string | undefined]> = [
     ...episode,
     ['year', item.year === null ? undefined : String(item.year)],
-    ['genres', genres],
+    ...item.genres.map((genre): [Types.MetaKind, string] => ['genres', genre]),
     [
       'runtime',
       item.runtime_minutes === null

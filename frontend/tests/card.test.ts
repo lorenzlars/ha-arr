@@ -78,7 +78,8 @@ describe('the card shows the newest items as a carousel', () => {
 
     expect(badges(card)).toEqual([
       ['mdi:calendar-blank', '2016'],
-      ['mdi:drama-masks', 'Drama, Science Fiction'],
+      ['mdi:drama-masks', 'Drama'],
+      ['mdi:drama-masks', 'Science Fiction'],
       ['mdi:clock-outline', '116 min'],
       ['mdi:shield-account-outline', 'FSK-12'],
     ]);
@@ -86,6 +87,7 @@ describe('the card shows the newest items as a carousel', () => {
       ...(card.shadowRoot?.querySelectorAll('.slide.entering .meta-part ha-icon') ?? []),
     ];
     expect(icons.map((icon) => icon.getAttribute('aria-hidden'))).toEqual([
+      'true',
       'true',
       'true',
       'true',
