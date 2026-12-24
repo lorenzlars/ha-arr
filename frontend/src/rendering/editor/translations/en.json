@@ -1,5 +1,5 @@
 {
-  "accentColorHelper": "Color of the date and the progress bar. Leave it at the default to follow the primary color of your theme.",
+  "accentColorHelper": "Color of the date, the progress bar and every badge except the genres. Leave it at the default to follow the primary color of your theme.",
   "accentColorLabel": "Accent color",
   "entityHelper": "The sensor HA Arr creates for your Jellyfin server.",
   "entityLabel": "HA Arr sensor",

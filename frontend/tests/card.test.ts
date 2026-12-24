@@ -78,10 +78,18 @@ describe('the card shows the newest items as a carousel', () => {
 
     expect(badges(card)).toEqual([
       ['mdi:calendar-blank', '2016'],
-      ['mdi:drama-masks', 'Drama'],
-      ['mdi:drama-masks', 'Science Fiction'],
       ['mdi:clock-outline', '116 min'],
       ['mdi:shield-account-outline', 'FSK-12'],
+      ['mdi:drama-masks', 'Drama'],
+      ['mdi:drama-masks', 'Science Fiction'],
+    ]);
+    const parts = [...(card.shadowRoot?.querySelectorAll('.slide.entering .meta-part') ?? [])];
+    expect(parts.map((part) => part.getAttribute('data-kind'))).toEqual([
+      'year',
+      'runtime',
+      'rating',
+      'genres',
+      'genres',
     ]);
     const icons = [
       ...(card.shadowRoot?.querySelectorAll('.slide.entering .meta-part ha-icon') ?? []),

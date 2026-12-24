@@ -12,23 +12,23 @@ function texts(parts: ReturnType<typeof Format.metaParts>): string[] {
 }
 
 describe('the meta line lists what is known about an item', () => {
-  it('lists year, genres, runtime and rating for a movie in English', () => {
+  it('lists year, runtime, rating and genres for a movie in English', () => {
     expect(Format.metaParts(buildItem(), en)).toEqual([
       { kind: 'year', text: '2016' },
-      { kind: 'genres', text: 'Drama' },
-      { kind: 'genres', text: 'Science Fiction' },
       { kind: 'runtime', text: '116 min' },
       { kind: 'rating', text: 'FSK-12' },
+      { kind: 'genres', text: 'Drama' },
+      { kind: 'genres', text: 'Science Fiction' },
     ]);
   });
 
   it('writes the runtime the German way', () => {
     expect(texts(Format.metaParts(buildItem(), de))).toEqual([
       '2016',
-      'Drama',
-      'Science Fiction',
       '116 Min.',
       'FSK-12',
+      'Drama',
+      'Science Fiction',
     ]);
   });
 

@@ -206,6 +206,12 @@ export const cardStyles = css`
     white-space: nowrap;
   }
 
+  .meta-part:not([data-kind='genres']) {
+    background: color-mix(in srgb, var(--ha-arr-accent) 16%, transparent);
+    border-color: var(--ha-arr-accent);
+    color: var(--ha-arr-text);
+  }
+
   .meta-part ha-icon {
     flex: none;
   }

@@ -32,7 +32,6 @@ export function metaParts(item: Types.Item, translations: Types.Translations): T
   const candidates: Array<[Types.MetaKind, string | undefined]> = [
     ...episode,
     ['year', item.year === null ? undefined : String(item.year)],
-    ...item.genres.map((genre): [Types.MetaKind, string] => ['genres', genre]),
     [
       'runtime',
       item.runtime_minutes === null
@@ -40,6 +39,7 @@ export function metaParts(item: Types.Item, translations: Types.Translations): T
         : Helpers.interpolate(translations.runtime, { minutes: item.runtime_minutes }),
     ],
     ['rating', item.official_rating ?? undefined],
+    ...item.genres.map((genre): [Types.MetaKind, string] => ['genres', genre]),
   ];
 
   return candidates.flatMap(([kind, text]) => (text ? [{ kind, text }] : []));

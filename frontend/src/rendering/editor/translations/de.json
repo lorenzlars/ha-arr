@@ -1,5 +1,5 @@
 {
-  "accentColorHelper": "Farbe von Datum und Fortschrittsbalken. Beim Standard folgt sie der Hauptfarbe deines Themes.",
+  "accentColorHelper": "Farbe von Datum, Fortschrittsbalken und allen Badges außer den Genres. Beim Standard folgt sie der Hauptfarbe deines Themes.",
   "accentColorLabel": "Akzentfarbe",
   "entityHelper": "Der Sensor, den HA Arr für deinen Jellyfin-Server anlegt.",
   "entityLabel": "HA-Arr-Sensor",

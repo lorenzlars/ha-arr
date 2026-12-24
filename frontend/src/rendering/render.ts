@@ -70,7 +70,7 @@ export function renderSlide(
             ? html`<ul class="meta">
                 ${meta.map(
                   (part) =>
-                    html`<li class="meta-part">
+                    html`<li class="meta-part" data-kind=${part.kind}>
                       <ha-icon icon=${Constants.META_ICONS[part.kind]} aria-hidden="true"></ha-icon>
                       <span>${part.text}</span>
                     </li>`,
