@@ -38,12 +38,24 @@ function newestOf(
   return shown ? items.filter((item) => item.kind === kind).slice(0, count) : [];
 }
 
+function newestPerSeries(items: ReadonlyArray<Types.Item>): Types.Item[] {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    const key = item.series_id ?? item.id;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 export function visibleItems(
   items: ReadonlyArray<Types.Item>,
   shuffled: ReadonlyArray<Types.Item>,
   selection: Selection,
 ): ReadonlyArray<Types.Item> {
-  const candidates = selection.hide_watched ? items.filter((item) => !item.played) : items;
+  const candidates = newestPerSeries(
+    selection.hide_watched ? items.filter((item) => !item.played) : items,
+  );
   const chosen = new Set([
     ...newestOf(candidates, 'movie', selection.show_movies, selection.movies_count),
     ...newestOf(candidates, 'series', selection.show_series, selection.series_count),
@@ -120,6 +132,7 @@ export function toItem(value: unknown): Types.Item | undefined {
     name,
     type,
     kind,
+    series_id: Config.toValidString(value.series_id) ?? null,
     series_name: Config.toValidString(value.series_name) ?? null,
     season_number: toCount(value.season_number),
     episode_number: toCount(value.episode_number),

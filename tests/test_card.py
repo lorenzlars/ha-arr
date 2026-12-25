@@ -77,6 +77,7 @@ async def test_items_are_returned_newest_first_with_signed_posters(
         "name": "Harbour Lights",
         "type": "Movie",
         "kind": "movie",
+        "series_id": None,
         "series_name": None,
         "season_number": None,
         "episode_number": None,
@@ -90,6 +91,7 @@ async def test_items_are_returned_newest_first_with_signed_posters(
     }
     assert episode["name"] == "The Long Night"
     assert episode["kind"] == "series"
+    assert episode["series_id"] == SERIES_ID
     assert episode["series_name"] == "Northern Lights"
     assert episode["poster_url"].startswith(f"{poster_prefix}/{SERIES_ID}?authSig=")
 

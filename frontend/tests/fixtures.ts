@@ -6,6 +6,7 @@ export function buildItem(overrides: Partial<Types.Item> = {}): Types.Item {
     name: 'Arrival',
     type: 'Movie',
     kind: 'movie',
+    series_id: null,
     series_name: null,
     season_number: null,
     episode_number: null,

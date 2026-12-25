@@ -73,6 +73,43 @@ describe('the card picks the items it shows', () => {
     ).toEqual(['M2', 'S2']);
   });
 
+  describe('and shows one episode per series', () => {
+    const episodes = [
+      buildEpisode({ id: 'A3', name: 'A3', series_id: 'A', played: true }),
+      buildItem({ id: 'M1', name: 'M1' }),
+      buildEpisode({ id: 'A2', name: 'A2', series_id: 'A' }),
+      buildEpisode({ id: 'B2', name: 'B2', series_id: 'B', played: true }),
+      buildEpisode({ id: 'A1', name: 'A1', series_id: 'A' }),
+      buildEpisode({ id: 'B1', name: 'B1', series_id: 'B', played: true }),
+      buildEpisode({ id: 'C1', name: 'C1', series_id: 'C' }),
+    ];
+
+    it('takes the newest episode, watched or not, while watched items are shown', () => {
+      expect(names(Items.visibleItems(episodes, episodes, both))).toEqual(['A3', 'M1', 'B2', 'C1']);
+    });
+
+    it('moves on to the newest unwatched episode and drops fully watched series', () => {
+      expect(
+        names(Items.visibleItems(episodes, episodes, { ...both, hide_watched: true })),
+      ).toEqual(['M1', 'A2', 'C1']);
+    });
+
+    it('counts series instead of episodes', () => {
+      const selection = { ...both, series_count: 2 };
+      expect(names(Items.visibleItems(episodes, episodes, selection))).toEqual(['A3', 'M1', 'B2']);
+      expect(
+        names(Items.visibleItems(episodes, episodes, { ...selection, hide_watched: true })),
+      ).toEqual(['M1', 'A2', 'C1']);
+    });
+
+    it('keeps episodes without a series id apart, as an older integration sends them', () => {
+      const older = Items.parseItemsResponse({
+        items: episodes.map((item) => ({ ...item, series_id: undefined })),
+      });
+      expect(names(Items.visibleItems(older, older, both))).toEqual(names(episodes));
+    });
+  });
+
   it('shuffles exactly the chosen items of both kinds together', () => {
     const selection = { ...both, movies_count: 2, series_count: 1, random_order: true };
     expect(names(Items.visibleItems(items, shuffled, selection))).toEqual(['M2', 'S1', 'M1']);

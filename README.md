@@ -1,6 +1,6 @@
 # HA Arr
 
-HA Arr shows what was recently added to your Jellyfin server on your Home Assistant dashboard. The card is a poster slideshow: one movie, series or episode per slide, with its title, year, genres, runtime, rating and, if you like, a short description.
+HA Arr shows what was recently added to your Jellyfin server on your Home Assistant dashboard. The card is a poster slideshow: one movie or the newest episode of a series per slide, with its title, year, genres, runtime, rating and, if you like, a short description.
 
 The slideshow moves on by itself. Tap the left side of the card to go back, the middle to pause and the right side to go forward, or swipe.
 

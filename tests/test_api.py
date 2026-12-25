@@ -24,6 +24,7 @@ from .conftest import (
     LATEST_MOVIES,
     LATEST_SERIES,
     MOVIE_ID,
+    OTHER_SERIES_ID,
     SEASON_ID,
     SERIES_ID,
     USER_ID,
@@ -32,6 +33,19 @@ from .conftest import (
 
 OTHER_USER_ID = "b2" * 16
 DISABLED_USER_ID = "c3" * 16
+
+
+def _episode(item_id: str, season: int, number: int, created: str) -> dict[str, object]:
+    return {
+        "Id": item_id,
+        "Name": f"Episode {number}",
+        "Type": "Episode",
+        "SeriesName": "Northern Lights",
+        "SeriesId": SERIES_ID,
+        "ParentIndexNumber": season,
+        "IndexNumber": number,
+        "DateCreated": created,
+    }
 
 
 async def _client(hass: HomeAssistant) -> JellyfinClient:
@@ -68,10 +82,10 @@ async def test_latest_items_are_parsed_newest_first(
     assert episode.genres == ()
     assert episode.poster_item_id == SERIES_ID
     assert season.kind == "series"
-    assert season.series_name == "Northern Lights"
+    assert season.series_name == "Southern Cross"
     assert season.season_number == 1
     assert season.episode_number is None
-    assert season.poster_item_id == SERIES_ID
+    assert season.poster_item_id == OTHER_SERIES_ID
 
 
 async def test_a_grouped_series_is_dated_by_its_newest_episode(
@@ -97,7 +111,7 @@ async def test_a_grouped_series_is_dated_by_its_newest_episode(
     assert series.poster_item_id == SERIES_ID
 
 
-async def test_unwatched_items_beyond_the_latest_follow_them_once(
+async def test_unwatched_items_beyond_the_latest_are_added_once(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
     watched = {**LATEST_MOVIES[0], "UserData": {"Played": True}}
@@ -118,8 +132,37 @@ async def test_unwatched_items_beyond_the_latest_follow_them_once(
 
     items = await (await _client(hass)).async_get_latest(USER_ID, 30, 100)
 
-    assert [item.id for item in items] == [MOVIE_ID, EPISODE_ID, SEASON_ID, "ab" * 16]
-    assert [item.played for item in items] == [True, False, False, False]
+    assert [item.id for item in items] == ["ab" * 16, MOVIE_ID, EPISODE_ID, SEASON_ID]
+    assert [item.played for item in items] == [False, True, False, False]
+
+
+async def test_all_episodes_are_kept_newest_first_with_ties_by_number(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    added = "2026-12-20T08:00:00Z"
+    mock_latest(
+        aioclient_mock,
+        movies=[],
+        series=[
+            _episode("a0" * 16, 1, 10, added),
+            _episode("b0" * 16, 2, 2, added),
+            _episode("c0" * 16, 1, 1, "2026-12-21T08:00:00Z"),
+        ],
+        unwatched_series=[
+            _episode("b0" * 16, 2, 2, added),
+            _episode("d0" * 16, 2, 3, added),
+        ],
+    )
+
+    items = await (await _client(hass)).async_get_latest(USER_ID, 30, 100)
+
+    assert [(item.season_number, item.episode_number) for item in items] == [
+        (1, 1),
+        (2, 3),
+        (2, 2),
+        (1, 10),
+    ]
+    assert {item.series_id for item in items} == {SERIES_ID}
 
 
 async def test_an_item_counts_as_played_when_any_enabled_user_watched_it(
@@ -197,7 +240,12 @@ async def test_latest_requests_movies_and_series_apart_with_user_fields_and_auth
     ]
     assert [url.query.get("isPlayed") for url in urls] == [None, "false", None, "false"]
     assert [url.query["limit"] for url in urls] == ["30", "100", "30", "100"]
-    assert all("groupItems" not in url.query for url in urls)
+    assert [url.query.get("groupItems") for url in urls] == [
+        None,
+        None,
+        "false",
+        "false",
+    ]
     assert all(url.query["enableUserData"] == "true" for url in urls)
     _, url, _, headers = aioclient_mock.mock_calls[0]
     manifest = Path(__file__).parent.parent / "custom_components/ha_arr/manifest.json"

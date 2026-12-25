@@ -27,6 +27,7 @@ MOVIE_ID = "10" * 16
 EPISODE_ID = "20" * 16
 SERIES_ID = "30" * 16
 SEASON_ID = "40" * 16
+OTHER_SERIES_ID = "50" * 16
 
 LATEST_MOVIES: list[Any] = [
     {
@@ -61,8 +62,8 @@ LATEST_SERIES: list[Any] = [
         "Id": SEASON_ID,
         "Name": "Season 1",
         "Type": "Season",
-        "SeriesName": "Northern Lights",
-        "SeriesId": SERIES_ID,
+        "SeriesName": "Southern Cross",
+        "SeriesId": OTHER_SERIES_ID,
         "SeriesPrimaryImageTag": "series-tag",
         "IndexNumber": 1,
         "DateCreated": "2026-12-18T12:00:00Z",

@@ -65,6 +65,7 @@ class JellyfinItem:
     name: str
     type: str
     kind: ItemKind
+    series_id: str | None
     series_name: str | None
     season_number: int | None
     episode_number: int | None
@@ -136,9 +137,9 @@ class JellyfinClient:
                     user_id, kind, item_type, unwatched_limit, unwatched_only=True
                 )
             )
-        known = {item.id for item in latest}
-        older_unwatched = [item for item in unwatched if item.id not in known]
-        items = _newest_first(latest) + _newest_first(older_unwatched)
+        items = _newest_first(
+            list({item.id: item for item in latest + unwatched}.values())
+        )
         played_by_others = await self._played_by_other_users(
             user_id, [item.id for item in items]
         )
@@ -200,6 +201,7 @@ class JellyfinClient:
                 "enableUserData": "true",
                 "enableImageTypes": "Primary",
                 "imageTypeLimit": "1",
+                **({"groupItems": "false"} if kind == "series" else {}),
                 **({"isPlayed": "false"} if unwatched_only else {}),
             },
         )
@@ -309,6 +311,7 @@ def _parse_item(raw: object, kind: ItemKind) -> JellyfinItem | None:
         name=name,
         type=item_type,
         kind=kind,
+        series_id=_str_or_none(series_id),
         series_name=_str_or_none(raw.get("SeriesName")),
         season_number=_int_or_none(
             raw.get("IndexNumber" if is_season else "ParentIndexNumber")
@@ -339,7 +342,15 @@ def _is_played(raw: dict[str, object]) -> bool:
 
 
 def _newest_first(items: list[JellyfinItem]) -> list[JellyfinItem]:
-    return sorted(items, key=lambda item: item.date_added, reverse=True)
+    return sorted(
+        items,
+        key=lambda item: (
+            item.date_added,
+            item.season_number or 0,
+            item.episode_number or 0,
+        ),
+        reverse=True,
+    )
 
 
 def _parse_datetime(value: object) -> datetime | None:

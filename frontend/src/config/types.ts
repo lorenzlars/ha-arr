@@ -22,6 +22,7 @@ export interface Item {
   name: string;
   type: string;
   kind: Kind;
+  series_id: string | null;
   series_name: string | null;
   season_number: number | null;
   episode_number: number | null;

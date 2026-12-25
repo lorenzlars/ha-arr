@@ -12,5 +12,5 @@ CONF_USER_ID: Final = "user_id"
 CONF_USER_NAME: Final = "user_name"
 
 UPDATE_INTERVAL: Final = timedelta(minutes=15)
-LATEST_LIMIT: Final = 30
+LATEST_LIMIT: Final = 100
 UNWATCHED_LIMIT: Final = 100
